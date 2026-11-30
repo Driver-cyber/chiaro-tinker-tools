@@ -950,6 +950,28 @@
       The earlier suites passed unchanged in their tests (only their
       selectors were updated): 40/40, 18/18 and 8/8.
 
+* **[2026-11-30] v0.14.3 — blocks stretch from either edge (Chad).** Chad
+  found the 7px bottom strip hard to catch.
+    * *Edge zones:* the top or bottom edge of a block is now a zone up to
+      12px deep. The zone is decided from where you press, not by a thin
+      element. On short blocks it scales to 28% of the height (at least
+      3px), so there is always a middle left to move the block by. That
+      holds even for a 15-minute Break.
+    * *The top edge works too:* dragging it moves the start and keeps the
+      end. It stops a quarter hour short of the end, matching the bottom
+      edge's limit.
+    * *Affordance:* a short accent handle sits at each edge. It is faint on
+      hover or when the block is selected, and lights fully with the
+      ns-resize cursor once the pointer is in an edge zone. The handles are
+      hidden on quarter-hour blocks, which are too small for them. The
+      zones still work there.
+    * *Also:* a plain click on an edge now selects the block, as a click
+      anywhere else on it does. Before, a click on the old strip did
+      nothing.
+    * *Verified:* the new edge suite passed 14/14. The earlier suites passed
+      at 30, 40, 18 and 8; the regress suite only needed its selector
+      pointed at `.dm-grip.bot`.
+
 ## 💡 The Parking Lot (Future Ideas — deliberately open)
 * ~~**Intention-on-open / enough-on-close ritual**~~ — **SHIPPED in base form:**
   intention-on-open as the Opening tab (v0.3.0), enough-on-close as the
