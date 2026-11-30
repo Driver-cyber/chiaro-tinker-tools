@@ -921,6 +921,35 @@
     * *Verified:* 18/18 with real clicks (staged like Chad's Monday: three
       plus six more), plus the v0.14 suites unchanged at 40/40 and 8/8.
 
+* **[2026-11-30] v0.14.2 — the week's "more" goes full width; ☕ + Break (Chad).**
+    * *The more panel:* each day's "N more" stays in its column as a
+      **selector** and always shows its count, so every day's load can be
+      compared at a glance. Click one and that day's "more" opens in one
+      **panel under the whole week**, at full width. Then items read in full
+      and the column never grows. One day at a time: click another day's
+      selector to switch, and click the open one (or the panel's ✕) to close.
+      Changing weeks closes it.
+    * *Moving from the panel:* each row has day chips **Sun … Sat**. The day
+      it's on is marked and disabled. Sunday's rows add **‹ Sat** (last week)
+      and Saturday's add **Sun ›** (next week). This answers the question in
+      sight: Tuesday already has 4, Wednesday has none, so tap **Wed**. The
+      panel stays on its day so you can keep sorting. A ⋯ move from a
+      column into a full day still opens the destination's panel to show it
+      land. ✕ removes; emptying an item's text removes it too.
+    * *☕ + Break* (day-map header): a 15-minute block titled **Break** at the
+      next open quarter hour. Today it starts from now, rounded up. Other
+      days start from 9 AM. It steps past blocks and timed Outlook events,
+      lands selected (so ▶ Start timer is one click away), and says when it
+      landed. A second Break stacks right after the first.
+    * *Scar fixed on the way:* short blocks used to claim 20 minutes of
+      height for layout, so a 15-minute Break after a 15-minute call split
+      into side-by-side lanes. A quarter hour now draws in its true 12px
+      (`.dm-item.tiny`, one compact line), so back-to-back quarter hours
+      stack.
+    * *Verified:* the new panel and Break suite passed 30/30 with real clicks.
+      The earlier suites passed unchanged in their tests (only their
+      selectors were updated): 40/40, 18/18 and 8/8.
+
 ## 💡 The Parking Lot (Future Ideas — deliberately open)
 * ~~**Intention-on-open / enough-on-close ritual**~~ — **SHIPPED in base form:**
   intention-on-open as the Opening tab (v0.3.0), enough-on-close as the
