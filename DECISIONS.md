@@ -901,6 +901,26 @@
       (`https://chiaro.chadstewartcpa.com/sandwich-tour/`); synced fields take
       absolute URLs, because desktop and mobile are different origins.
 
+* **[2026-11-30] v0.14.1 — items move between days (Chad).** Each filled item
+  on the week board, the three included, gets a faint **⋯** (item options):
+  **‹ Move to [the day before]**, **Move to [the day after] ›**, **Remove**.
+  A menu instead of inline ‹ › ✕ because the columns are narrow and three
+  icons would eat the item's text.
+    * *Where it lands:* one of the three keeps its rank, taking the first
+      empty slot of the target day's three; if those are full it joins that
+      day's "more", which opens so you see it land. A "more" item goes to
+      "more". Its id and check travel with it. A slot it leaves stays an
+      empty slot, so "more" never shifts up into the three.
+      Remove on one of the three clears its slot. Crossing Sat → Sun goes
+      into the next week, and the note says "(another week)".
+    * *Left alone on purpose:* a day-map block made from a moved item stays
+      on the day it was scheduled (blocks are per-day plans).
+    * *Menu manners:* Escape, an outside click, scrolling, or a second tap on
+      the same ⋯ closes it. It flips above its button near the bottom edge
+      and stays on screen at the right edge.
+    * *Verified:* 18/18 with real clicks (staged like Chad's Monday: three
+      plus six more), plus the v0.14 suites unchanged at 40/40 and 8/8.
+
 ## 💡 The Parking Lot (Future Ideas — deliberately open)
 * ~~**Intention-on-open / enough-on-close ritual**~~ — **SHIPPED in base form:**
   intention-on-open as the Opening tab (v0.3.0), enough-on-close as the
