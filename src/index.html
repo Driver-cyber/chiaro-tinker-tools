@@ -266,8 +266,25 @@ body.cream #openArt{filter:none}
 /* "more" — the day's list past the three: collapsed by default, held out of the way */
 .wb-more-btn{width:100%;margin-top:7px;font-size:11px;color:var(--muted);padding:5px 8px}
 .wb-more-btn .wb-more-n{color:var(--accent);font-weight:700}
-.wb-more{margin-top:4px;padding-top:4px;border-top:1px dashed var(--border)}
-.wb-more .wb-slot input{font-size:12.5px}
+.wb-more-btn.on{background:rgba(242,162,74,.14);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 55%,var(--border))}
+.wb-day.more-on{box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent) inset}
+/* the selected day's "more", across the whole week */
+.wb-more-panel{margin-top:10px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--border));border-radius:12px;padding:6px 14px 10px;background:var(--panel)}
+.wbm-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);padding:2px 0 6px;border-bottom:1px solid var(--border)}
+.wbm-head b{color:var(--accent);font-weight:700}
+.wbm-empty{font-size:13px;color:var(--muted);padding:10px 2px 4px}
+.wbm-row{display:flex;align-items:center;gap:12px;padding:5px 0;border-bottom:1px dashed var(--border)}
+.wbm-row .ck-label{flex:1;min-width:0;display:block}
+.wbm-row input{width:100%;min-width:0;font-size:13.5px;background:transparent;border:none;border-radius:0;padding:4px 2px;color:inherit}
+.wbm-row input:focus{outline:none;border-bottom:1px solid var(--accent)}
+.wbm-chips{flex:none;display:flex;gap:3px;flex-wrap:wrap}
+.wbm-chip{border:1px solid var(--border);background:transparent;color:var(--muted);border-radius:6px;font-size:11.5px;padding:3px 7px;cursor:pointer;font-weight:600}
+.wbm-chip:hover:not(:disabled){border-color:var(--accent);color:var(--accent);background:rgba(242,162,74,.10)}
+.wbm-chip.here{background:rgba(242,162,74,.14);color:var(--accent);border-color:transparent;cursor:default}
+.wbm-x{flex:none;border:none;background:transparent;color:var(--muted);font-size:13px;padding:2px 6px;border-radius:6px;cursor:pointer}
+.wbm-x:hover{color:var(--danger);background:rgba(240,112,95,.10)}
+.wb-more-panel .wb-add{margin-top:6px;font-size:13.5px}
+.dm-head-r{display:flex;align-items:center;gap:12px}
 .wb-opt{flex:none;border:none;background:transparent;color:var(--muted);padding:0 2px;font-size:15px;line-height:1;letter-spacing:-1px;opacity:.35;cursor:pointer;border-radius:5px}
 .wb-slot:hover .wb-opt,.wb-slot:focus-within .wb-opt{opacity:.8}
 .wb-opt:hover,.wb-opt[aria-expanded="true"]{opacity:1!important;color:var(--accent);background:rgba(242,162,74,.10)}
@@ -317,6 +334,12 @@ body.cream #openArt{filter:none}
 .dm-item .dm-title{display:block;white-space:pre-wrap;word-break:break-word;padding-right:14px}
 .dm-item.short{display:flex;gap:6px;align-items:baseline;padding-top:1px;padding-bottom:1px}
 .dm-item.short .dm-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* a quarter hour draws in its true 12px, so back-to-back breaks stack instead of splitting into lanes */
+.dm-item.tiny{min-height:0;padding-top:0;padding-bottom:0;font-size:11px;line-height:11px;align-items:center}
+.dm-item.tiny .dm-time{font-size:9.5px;line-height:11px}
+.dm-item.tiny .dm-grip{height:4px}
+.dm-item.tiny.blk{border-top-width:0;border-bottom-width:0}
+.dm-item.tiny .dm-x{top:0;font-size:10px;line-height:11px}
 .dm-item.cal{background:rgba(156,138,110,.13);border:1px dashed rgba(156,138,110,.55);color:var(--muted);z-index:1;pointer-events:auto;cursor:default}
 .dm-item.cal .dm-title::before{content:'🗓 ';opacity:.7}
 .dm-item.blk{background:color-mix(in srgb,var(--accent) 17%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-left:3px solid var(--accent);color:var(--text);z-index:2;cursor:grab;touch-action:none}
@@ -614,7 +637,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}   /* room so t
 <body>
 
 <div class="appbar">
-  <div class="brand"><span class="brand-lamp" aria-hidden="true"></span><span>Chiaro Tinker Tools<small>a personal tool belt &amp; studio · CTT v0.14.1</small></span></div>
+  <div class="brand"><span class="brand-lamp" aria-hidden="true"></span><span>Chiaro Tinker Tools<small>a personal tool belt &amp; studio · CTT v0.14.2</small></span></div>
   <div class="maintabs">
     <div class="maintab active" data-m="opening" onclick="switchMain('opening')">Opening</div>
     <div class="maintab" data-m="journal" onclick="switchMain('journal')">Project Journal</div>
@@ -957,11 +980,11 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}   /* room so t
   </div>
   <div class="panel" id="bpWeekPanel">
     <h3><span>The week's skeleton — three per day</span><span class="muted" id="weekProgress"></span></h3>
-    <div class="body"><div class="week-board" id="weekBoard"></div></div>
+    <div class="body"><div class="week-board" id="weekBoard"></div><div class="wb-more-panel hidden" id="wbMorePanel" aria-live="polite"></div></div>
     <div class="hint">Sketch the week — no more than three things per day. When a day goes sideways, come back here to re-ground: these were your priorities and your idea of the time. Go from here, not from the spiral. Anything past the three goes in <em>more</em>, held and out of the way. Tap a day's name to map its hours.</div>
   </div>
   <div class="panel hidden" id="bpDayPanel">
-    <h3><span>The day's map — a scratchpad, not a schedule</span><span class="muted" id="dayMapStat"></span></h3>
+    <h3><span>The day's map — a scratchpad, not a schedule</span><span class="dm-head-r"><span class="muted" id="dayMapStat"></span><button type="button" class="ghost small" id="dmBreakBtn" onclick="addBreak()" title="Add a 15-minute break at the next open spot">☕ + Break</button></span></h3>
     <div class="dm-focus-strip" id="dmFocusStrip"></div>
     <div class="body">
       <div class="dm-wrap">
@@ -1338,8 +1361,8 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}   /* room so t
     <summary style="cursor:pointer;font-weight:600;font-size:14px">Blueprint</summary>
     <div class="sync-note" style="font-size:13px;line-height:1.7;margin-top:8px">
       A seven-day board with three slots per day — sketch the week's skeleton (Sunday works well), check things off as they land, and come back to re-ground when the day goes sideways. Today's three also show on the Time Card. It's a compass, not a task manager: three per day is the whole point.<br><br>
-      <strong>This week's focus</strong> sits above the board: three for the whole week, the frame the days sit in. Under each day, <em>▸ more</em> opens a checklist for everything past the three (Enter adds, ✕ removes); it stays collapsed so the three stay the three. Old free-form notes moved into these lists line by line; the original text is kept.<br><br>
-      <strong>Day</strong> (or tap a day's name on the board) opens <strong>the day's map</strong>: an hour grid for sketching where the time goes. The day's items wait in a tray on the left: drag a card onto the hours and it becomes a half-hour block. Drag across empty hours to make a block, drag it to move, drag its bottom edge to stretch, double-click to rename, ✕ to remove. The <strong>Now</strong> card follows the clock (the block under the now-line, else the next one); click any block, event or card to point it there, or empty hours to hand it back. <em>▶ Start timer</em> rings the tinker's bell for the time left in that block and floats it. It's a napkin, not a calendar: nothing here ever reaches Outlook.<br><br>
+      <strong>This week's focus</strong> sits above the board: three for the whole week, the frame the days sit in. Under each day, <em>▸ more</em> shows a count of everything past the three; click it and that day's list opens in one panel across the whole week (Enter adds, ✕ removes, the day chips send an item to any day this week). Each of the three has a ⋯ to move it a day either way. Old free-form notes moved into these lists line by line; the original text is kept.<br><br>
+      <strong>Day</strong> (or tap a day's name on the board) opens <strong>the day's map</strong>: an hour grid for sketching where the time goes. The day's items wait in a tray on the left: drag a card onto the hours and it becomes a half-hour block. Drag across empty hours to make a block, drag it to move, drag its bottom edge to stretch, double-click to rename, ✕ to remove. The <strong>Now</strong> card follows the clock (the block under the now-line, else the next one); click any block, event or card to point it there, or empty hours to hand it back. <em>▶ Start timer</em> rings the tinker's bell for the time left in that block and floats it. <em>☕ + Break</em> drops a 15-minute break into the next open quarter hour. It's a napkin, not a calendar: nothing here ever reaches Outlook.<br><br>
       <strong>Outlook, view-only:</strong> <em>Import .ics</em> (classic Outlook → File → Save Calendar) or <em>↻ Pull feed</em> (a published calendar link stored as a secret on your sync Worker; see <code>sync/SYNC-SETUP.md</code>) lays your real meetings underneath as dim shadows to plan around. That copy stays on the device that fetched it: never synced, never exported, gone with <em>Forget</em>.
     </div>
   </details>
@@ -1460,7 +1483,9 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}   /* room so t
 
 <script>
 /* =====================================================================
-   Chiaro Tinker Tools (CTT) v0.14.1 — forked from PJT 3.3.0. Single-file HTML.
+   Chiaro Tinker Tools (CTT) v0.14.2 — forked from PJT 3.3.0. Single-file HTML.
+   v0.14.2: each day's "more" opens in one full-width panel under the week (day chips to move
+            items anywhere this week); ☕ + Break adds a 15-minute break at the next open spot.
    v0.14.1: ⋯ item options on the week board: move an item to the day before or after, or remove it.
    v0.14.0: Blueprint plans the week down to the minute — week focus (db.weeks), a
             collapsible "more" checklist per day (old notes moved in), a draggable tray
@@ -3097,19 +3122,19 @@ function renderBlueprint(){
 // first time something needs to point at it (a block on the day map).
 function planId(w){ if(!w.id) w.id=uid(); return w.id; }
 function dayExtras(day){ return ((day&&day.win)||[]).slice(3).filter(w=>w&&(w.text||'').trim()); }
-const wbOpen=new Set();   // days whose "more" list is open (view state, not persisted)
+let wbSel=null;   // the day whose "more" fills the full-width panel under the week (view state, not persisted)
 /* Item options (⋯): move an item to the day before or after, or remove it.
    One of the three keeps its rank when the next day has an empty slot among
    its three; otherwise it joins that day's "more" (opened, so you see it
    land). Its id and check travel with it; a slot it leaves stays a slot. */
 function shiftDay(ds,n){ const [y,m,d]=ds.split('-').map(Number); return iso(new Date(y,m-1,d+n)); }
 function shortDay(ds){ const [y,m,d]=ds.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short'})+' '+m+'/'+d; }
-function moveItem(ds,i,to){ const src=getDay(ds), it=src.win[i]; if(!it||!(it.text||'').trim()) return;
+function moveItem(ds,i,to,fromPanel){ const src=getDay(ds), it=src.win[i]; if(!it||!(it.text||'').trim()) return;
   const moved={id:it.id||uid(),text:it.text,done:!!it.done};
   if(i<3) src.win[i]={text:'',done:false}; else src.win.splice(i,1);
   const dst=getDay(to); ensurePlan(dst); while(dst.win.length<3) dst.win.push({text:'',done:false});
   const gap=i<3?dst.win.slice(0,3).findIndex(w=>!w||!(w.text||'').trim()):-1;
-  if(gap>=0) dst.win[gap]=moved; else { dst.win.push(moved); wbOpen.add(to); }
+  if(gap>=0) dst.win[gap]=moved; else { dst.win.push(moved); if(!fromPanel) wbSel=to; }   // from a column: show it land; from the panel: stay put and keep sorting
   save(); renderWeekBoard(); renderPlanMini();
   const shown=weekDates().includes(to);
   flash('Moved to '+shortDay(to)+(gap>=0?'':' · in more')+(shown?'':' (another week)')); }
@@ -3157,58 +3182,91 @@ function renderWeekBoard(){
   const days=weekDates();
   document.getElementById('weekLabel').textContent='Week of '+dowName(days[0]);
   renderWeekFocus();
+  if(wbSel&&!days.includes(wbSel)) wbSel=null;
   const board=document.getElementById('weekBoard'); board.innerHTML='';
   days.forEach(ds=>board.appendChild(wbDayCol(ds)));
+  renderMorePanel();
   updateWeekProgress();
 }
-// One day's column: the three, then the collapsible "more" list. Edits that
-// change the list's shape rebuild just this column.
+function wbExtras(ds){ const day=db.timecard.days[ds], out=[];
+  ((day&&day.win)||[]).forEach((w,i)=>{ if(i>=3&&w&&(w.text||'').trim()) out.push(i); }); return out; }
+function wbToggleMore(ds){ wbSel=wbSel===ds?null:ds; renderWeekBoard();
+  if(wbSel){ const a=document.querySelector('#wbMorePanel .wb-add'); if(a) a.focus({preventScroll:true}); } }
+// One day's column: its three (each with ⋯), then its "more" selector — the
+// count always visible, so every day's load can be compared at a glance.
 function wbDayCol(ds){
   const day=db.timecard.days[ds];   // read-only peek; the day is only created once something is typed
   const [y,m,d]=ds.split('-').map(Number);
-  const col=document.createElement('div'); col.className='wb-day'+(ds===todayStr()?' today':''); col.dataset.ds=ds;
+  const col=document.createElement('div'); col.className='wb-day'+(ds===todayStr()?' today':'')+(ds===wbSel?' more-on':''); col.dataset.ds=ds;
   const h=document.createElement('h4');
   const wd=document.createElement('span'); wd.textContent=new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short'});
   wd.className='wb-map'; wd.title='Map this day’s hours'; wd.onclick=()=>openDayMap(ds);
   const md=document.createElement('span'); md.textContent=m+'/'+d;
   h.append(wd,md); col.appendChild(h);
-  const rebuild=focusAdd=>{ const nc=wbDayCol(ds); col.replaceWith(nc); updateWeekProgress(); renderPlanMini();
-    if(focusAdd){ const a=nc.querySelector('.wb-add'); if(a) a.focus(); } };
-  const slotRow=(i,extra)=>{
+  for(let i=0;i<3;i++){
     const item=(day&&day.win&&day.win[i])||{text:'',done:false};
     const row=document.createElement('div'); row.className='wb-slot';
     const lw=document.createElement('span'); lw.className='ck-label'+(item.done?' ck-done':'');
-    const tx=document.createElement('input'); tx.type='text'; tx.value=item.text||''; tx.placeholder=extra?'':'·'; lw.appendChild(tx);
+    const tx=document.createElement('input'); tx.type='text'; tx.value=item.text||''; tx.placeholder='·'; lw.appendChild(tx);
     const ck=makeCheck(!!item.done, lw, dn=>{ const dd=getDay(ds); planSlot(dd,i).text=tx.value; planSlot(dd,i).done=dn;
       updateWeekProgress(); renderPlanMini(); save(); });
     let tt=null; tx.addEventListener('input',()=>{ clearTimeout(tt); tt=setTimeout(()=>{ const dd=getDay(ds);
       if(planSlot(dd,i).text!==tx.value){ planSlot(dd,i).text=tx.value; save(); } },800); });
-    tx.addEventListener('change',()=>{ clearTimeout(tt); const dd=getDay(ds);
-      if(extra&&!tx.value.trim()){ dd.win.splice(i,1); save(); rebuild(); return; }   // an emptied extra leaves the list
-      planSlot(dd,i).text=tx.value; save(); updateWeekProgress(); renderPlanMini(); });
+    tx.addEventListener('change',()=>{ clearTimeout(tt); const dd=getDay(ds); planSlot(dd,i).text=tx.value; save(); updateWeekProgress(); renderPlanMini(); });
     row.append(ck.wrap,lw);
     if((item.text||'').trim()){ const x=document.createElement('button'); x.type='button'; x.className='wb-opt'; x.textContent='⋯';
       x.title='Item options'; x.setAttribute('aria-label','Options for '+item.text); x.setAttribute('aria-haspopup','menu');
       x.onclick=e=>{ e.stopPropagation(); wbItemMenu(x,ds,i); };
       row.appendChild(x); }
-    return row; };
-  for(let i=0;i<3;i++) col.appendChild(slotRow(i,false));
-  // "more" — collapsed by default; a count shows what's held there
-  const extraIdx=[]; ((day&&day.win)||[]).forEach((w,i)=>{ if(i>=3&&w&&(w.text||'').trim()) extraIdx.push(i); });
-  const open=wbOpen.has(ds);
-  const btn=document.createElement('button'); btn.type='button'; btn.className='ghost small wb-more-btn';
-  btn.setAttribute('aria-expanded',open?'true':'false');
-  btn.innerHTML=(open?'▾ ':'▸ ')+(extraIdx.length?'<span class="wb-more-n">'+extraIdx.length+'</span> more':'more');
-  btn.onclick=()=>{ if(open) wbOpen.delete(ds); else wbOpen.add(ds); rebuild(!open); };
+    col.appendChild(row); }
+  const n=wbExtras(ds).length, on=wbSel===ds;
+  const btn=document.createElement('button'); btn.type='button'; btn.className='ghost small wb-more-btn'+(on?' on':'');
+  btn.setAttribute('aria-expanded',on?'true':'false'); btn.setAttribute('aria-controls','wbMorePanel');
+  btn.innerHTML=(on?'▾ ':'▸ ')+(n?'<span class="wb-more-n">'+n+'</span> more':'more');
+  btn.onclick=()=>wbToggleMore(ds);
   col.appendChild(btn);
-  if(open){ const list=document.createElement('div'); list.className='wb-more';
-    extraIdx.forEach(i=>list.appendChild(slotRow(i,true)));
-    const add=document.createElement('input'); add.type='text'; add.className='wb-add'; add.placeholder='+ add an item'; add.setAttribute('aria-label','Add an item');
-    add.addEventListener('keydown',e=>{ if(e.key!=='Enter') return; e.preventDefault(); const v=add.value.trim(); if(!v) return;
-      const dd=getDay(ds); while(dd.win.length<3) dd.win.push({text:'',done:false});
-      dd.win.push({id:uid(),text:v,done:false}); save(); rebuild(true); });
-    list.appendChild(add); col.appendChild(list); }
   return col;
+}
+// The selected day's "more", across the full width of the week: room to read
+// each item, and its controls in plain sight — check, day chips to send it to
+// any day this week (plus the day across the week's edge), and ✕.
+function renderMorePanel(){
+  const box=document.getElementById('wbMorePanel'), days=weekDates();
+  if(!wbSel){ box.classList.add('hidden'); box.innerHTML=''; return; }
+  const ds=wbSel, day=db.timecard.days[ds], idx=wbExtras(ds);
+  box.classList.remove('hidden'); box.innerHTML='';
+  const head=document.createElement('div'); head.className='wbm-head';
+  const t=document.createElement('span'); t.innerHTML='<b>'+escapeHtml(dowName(ds))+'</b> · more'+(idx.length?' · '+idx.length:'');
+  const close=document.createElement('button'); close.type='button'; close.className='ghost small'; close.textContent='✕';
+  close.title='Close'; close.setAttribute('aria-label','Close this day’s more'); close.onclick=()=>wbToggleMore(ds);
+  head.append(t,close); box.appendChild(head);
+  const rerender=focusAdd=>{ renderWeekBoard(); renderPlanMini(); if(focusAdd){ const a=document.querySelector('#wbMorePanel .wb-add'); if(a) a.focus({preventScroll:true}); } };
+  if(!idx.length){ const e=document.createElement('div'); e.className='wbm-empty'; e.textContent='Nothing past the three yet.'; box.appendChild(e); }
+  idx.forEach(i=>{ const w=day.win[i];
+    const row=document.createElement('div'); row.className='wbm-row';
+    const lw=document.createElement('span'); lw.className='ck-label'+(w.done?' ck-done':'');
+    const tx=document.createElement('input'); tx.type='text'; tx.value=w.text; tx.setAttribute('aria-label','Item'); lw.appendChild(tx);
+    const ck=makeCheck(!!w.done, lw, dn=>{ const dd=getDay(ds); planSlot(dd,i).text=tx.value; planSlot(dd,i).done=dn; save(); updateWeekProgress(); renderPlanMini(); });
+    let tt=null; tx.addEventListener('input',()=>{ clearTimeout(tt); tt=setTimeout(()=>{ const dd=getDay(ds);
+      if(planSlot(dd,i).text!==tx.value){ planSlot(dd,i).text=tx.value; save(); } },800); });
+    tx.addEventListener('change',()=>{ clearTimeout(tt); const dd=getDay(ds);
+      if(!tx.value.trim()){ dd.win.splice(i,1); save(); rerender(); return; }   // an emptied item leaves the list
+      planSlot(dd,i).text=tx.value; save(); renderPlanMini(); });
+    const chips=document.createElement('span'); chips.className='wbm-chips';
+    const chip=(to,label,title)=>{ const c=document.createElement('button'); c.type='button'; c.className='wbm-chip'+(to===ds?' here':'');
+      c.textContent=label; c.title=to===ds?'It’s here':title; c.disabled=to===ds;
+      c.onclick=()=>moveItem(ds,i,to,true); chips.appendChild(c); };
+    if(ds===days[0]){ const p=shiftDay(ds,-1); chip(p,'‹ '+shortDay(p),'Move to '+shortDay(p)+' (last week)'); }
+    days.forEach(d2=>{ const [yy,mm,dd]=d2.split('-').map(Number); chip(d2,new Date(yy,mm-1,dd).toLocaleDateString(undefined,{weekday:'short'}),'Move to '+shortDay(d2)); });
+    if(ds===days[6]){ const nx=shiftDay(ds,1); chip(nx,shortDay(nx)+' ›','Move to '+shortDay(nx)+' (next week)'); }
+    const x=document.createElement('button'); x.type='button'; x.className='wbm-x'; x.textContent='✕'; x.title='Remove'; x.setAttribute('aria-label','Remove '+w.text);
+    x.onclick=()=>removeItem(ds,i);
+    row.append(ck.wrap,lw,chips,x); box.appendChild(row); });
+  const add=document.createElement('input'); add.type='text'; add.className='wb-add'; add.placeholder='+ add an item to '+shortDay(ds); add.setAttribute('aria-label','Add an item');
+  add.addEventListener('keydown',e=>{ if(e.key!=='Enter') return; e.preventDefault(); const v=add.value.trim(); if(!v) return;
+    const dd=getDay(ds); while(dd.win.length<3) dd.win.push({text:'',done:false});
+    dd.win.push({id:uid(),text:v,done:false}); save(); rerender(true); });
+  box.appendChild(add);
 }
 function updateWeekProgress(){ let done=0,total=0;
   weekDates().forEach(ds=>{ const day=db.timecard.days[ds]; if(!day||!Array.isArray(day.win)) return;
@@ -3263,15 +3321,15 @@ function dmLayout(items){
   items.sort((x,y)=>x.s-y.s||(y.e-y.s)-(x.e-x.s));
   let cluster=[], clusterEnd=-1, lanes=[];
   const flush=()=>{ cluster.forEach(it=>it.lanes=lanes.length); cluster=[]; lanes=[]; };
-  items.forEach(it=>{ const end=Math.max(it.e,it.s+20);   // a short item still occupies its drawn height
+  items.forEach(it=>{ const end=Math.max(it.e,it.s+15);   // a short item still occupies its drawn height (15 min at least)
     if(cluster.length && it.s>=clusterEnd) flush();
     let li=lanes.findIndex(x=>x<=it.s); if(li<0){ li=lanes.length; lanes.push(end); } else lanes[li]=end;
     it.lane=li; cluster.push(it); clusterEnd=Math.max(clusterEnd,end); });
   if(cluster.length) flush(); return items; }
 function dmPlace(el,it){
-  el.style.top=((it.s-dmR0)*DM_PPM)+'px'; el.style.height=Math.max(16,(it.e-it.s)*DM_PPM-2)+'px';
+  el.style.top=((it.s-dmR0)*DM_PPM)+'px'; el.style.height=Math.max(11,(it.e-it.s)*DM_PPM-(it.e-it.s<=15?1:2))+'px';
   const w=100/(it.lanes||1); el.style.left='calc('+(w*(it.lane||0))+'% + 1px)'; el.style.width='calc('+w+'% - 3px)';
-  el.classList.toggle('short',(it.e-it.s)<45); }
+  el.classList.toggle('short',(it.e-it.s)<45); el.classList.toggle('tiny',(it.e-it.s)<=15); }
 function dmFillTitle(span,b){ if((b.text||'').trim()) span.textContent=b.text;
   else span.innerHTML='<span class="dm-untitled">untitled block</span>'; }
 function dmBlurEditing(){ const a=document.activeElement; if(a&&a.closest&&a.closest('#dmGrid')) a.blur(); }
@@ -3501,6 +3559,14 @@ setInterval(()=>{ const pane=document.getElementById('main-blueprint');
   updateNowCard();
   const n=new Date(), nm=n.getHours()*60+n.getMinutes(); if(nm===dmTickMin) return; dmTickMin=nm;
   const ln=document.querySelector('#dmGrid .dm-now'); if(ln&&nm>=dmR0&&nm<=dmR1) ln.style.top=((nm-dmR0)*DM_PPM)+'px'; },1000);
+// ☕ + Break: a 15-minute "Break" block at the next open quarter hour — from
+// now on today, from 9 AM on any other day — around blocks and Outlook events.
+function addBreak(){ const ds=dmDate(), busy=[...dmBlocks(ds,false),...calForDate(ds).filter(e=>!e.allDay)];
+  let s=ds===todayStr()?Math.ceil(dmNowMin()/15)*15:9*60;
+  while(s+15<=1440&&busy.some(x=>x.s<s+15&&x.e>s)) s+=15;
+  if(s+15>1440){ flash('No open 15 minutes left in this day'); return; }
+  const b={id:uid(),s:s,e:s+15,text:'Break'}; dmBlocks(ds,true).push(b); dmSel={kind:'blk',id:b.id};
+  save(); renderDayMap(); flash('Break at '+fmtMin(s)); }
 function updateDayStat(ds){ const bl=dmBlocks(ds,false), mins=bl.reduce((a,b)=>a+(b.e-b.s),0);
   const cal=calForDate(ds).filter(e=>!e.allDay).length; const parts=[];
   if(bl.length) parts.push(bl.length+' block'+(bl.length>1?'s':'')+' · '+fmtSpan(mins)+' sketched');
