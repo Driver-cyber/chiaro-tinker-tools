@@ -268,9 +268,13 @@ body.cream #openArt{filter:none}
 .wb-more-btn .wb-more-n{color:var(--accent);font-weight:700}
 .wb-more{margin-top:4px;padding-top:4px;border-top:1px dashed var(--border)}
 .wb-more .wb-slot input{font-size:12.5px}
-.wb-del{border:none;background:transparent;color:var(--muted);padding:0 3px;font-size:11px;opacity:0;cursor:pointer}
-.wb-slot:hover .wb-del,.wb-slot:focus-within .wb-del{opacity:.7}
-.wb-del:hover{opacity:1!important;color:var(--text)}
+.wb-opt{flex:none;border:none;background:transparent;color:var(--muted);padding:0 2px;font-size:15px;line-height:1;letter-spacing:-1px;opacity:.35;cursor:pointer;border-radius:5px}
+.wb-slot:hover .wb-opt,.wb-slot:focus-within .wb-opt{opacity:.8}
+.wb-opt:hover,.wb-opt[aria-expanded="true"]{opacity:1!important;color:var(--accent);background:rgba(242,162,74,.10)}
+.wb-menu{position:fixed;z-index:120;min-width:170px;padding:4px;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+.wb-menu button{display:block;width:100%;text-align:left;background:transparent;border:none;border-radius:7px;color:var(--text);font-size:13px;font-weight:500;padding:8px 10px;cursor:pointer}
+.wb-menu button:hover,.wb-menu button:focus-visible{background:rgba(242,162,74,.12);outline:none}
+.wb-menu button.danger{color:var(--danger)}
 .wb-add{width:100%;margin-top:4px;font-size:12.5px;background:transparent;border:none;border-bottom:1px dashed var(--border);border-radius:0;padding:4px 2px;color:inherit}
 .wb-add:focus{outline:none;border-bottom-color:var(--accent)}
 /* The week's focus — three for the whole week, above the board */
@@ -610,7 +614,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}   /* room so t
 <body>
 
 <div class="appbar">
-  <div class="brand"><span class="brand-lamp" aria-hidden="true"></span><span>Chiaro Tinker Tools<small>a personal tool belt &amp; studio · CTT v0.14.0</small></span></div>
+  <div class="brand"><span class="brand-lamp" aria-hidden="true"></span><span>Chiaro Tinker Tools<small>a personal tool belt &amp; studio · CTT v0.14.1</small></span></div>
   <div class="maintabs">
     <div class="maintab active" data-m="opening" onclick="switchMain('opening')">Opening</div>
     <div class="maintab" data-m="journal" onclick="switchMain('journal')">Project Journal</div>
@@ -1456,7 +1460,8 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}   /* room so t
 
 <script>
 /* =====================================================================
-   Chiaro Tinker Tools (CTT) v0.14.0 — forked from PJT 3.3.0. Single-file HTML.
+   Chiaro Tinker Tools (CTT) v0.14.1 — forked from PJT 3.3.0. Single-file HTML.
+   v0.14.1: ⋯ item options on the week board: move an item to the day before or after, or remove it.
    v0.14.0: Blueprint plans the week down to the minute — week focus (db.weeks), a
             collapsible "more" checklist per day (old notes moved in), a draggable tray
             on the day map, and a Now card whose ▶ starts the bell for the block's time left.
@@ -3093,6 +3098,41 @@ function renderBlueprint(){
 function planId(w){ if(!w.id) w.id=uid(); return w.id; }
 function dayExtras(day){ return ((day&&day.win)||[]).slice(3).filter(w=>w&&(w.text||'').trim()); }
 const wbOpen=new Set();   // days whose "more" list is open (view state, not persisted)
+/* Item options (⋯): move an item to the day before or after, or remove it.
+   One of the three keeps its rank when the next day has an empty slot among
+   its three; otherwise it joins that day's "more" (opened, so you see it
+   land). Its id and check travel with it; a slot it leaves stays a slot. */
+function shiftDay(ds,n){ const [y,m,d]=ds.split('-').map(Number); return iso(new Date(y,m-1,d+n)); }
+function shortDay(ds){ const [y,m,d]=ds.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short'})+' '+m+'/'+d; }
+function moveItem(ds,i,to){ const src=getDay(ds), it=src.win[i]; if(!it||!(it.text||'').trim()) return;
+  const moved={id:it.id||uid(),text:it.text,done:!!it.done};
+  if(i<3) src.win[i]={text:'',done:false}; else src.win.splice(i,1);
+  const dst=getDay(to); ensurePlan(dst); while(dst.win.length<3) dst.win.push({text:'',done:false});
+  const gap=i<3?dst.win.slice(0,3).findIndex(w=>!w||!(w.text||'').trim()):-1;
+  if(gap>=0) dst.win[gap]=moved; else { dst.win.push(moved); wbOpen.add(to); }
+  save(); renderWeekBoard(); renderPlanMini();
+  const shown=weekDates().includes(to);
+  flash('Moved to '+shortDay(to)+(gap>=0?'':' · in more')+(shown?'':' (another week)')); }
+function removeItem(ds,i){ const d=getDay(ds);
+  if(i<3) d.win[i]={text:'',done:false}; else d.win.splice(i,1);
+  save(); renderWeekBoard(); renderPlanMini(); }
+function wbCloseMenu(){ const m=document.getElementById('wbMenu'); if(m) m.remove(); }
+function wbItemMenu(btn,ds,i){ const was=document.getElementById('wbMenu'); wbCloseMenu();
+  if(was&&was.dataset.for===ds+':'+i) return;   // a second tap on the same ⋯ closes it
+  const m=document.createElement('div'); m.id='wbMenu'; m.className='wb-menu'; m.setAttribute('role','menu'); m.dataset.for=ds+':'+i;
+  const add=(label,fn,cls)=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('role','menuitem'); b.textContent=label;
+    if(cls) b.className=cls; b.onclick=e=>{ e.stopPropagation(); wbCloseMenu(); fn(); }; m.appendChild(b); return b; };
+  add('‹ Move to '+shortDay(shiftDay(ds,-1)),()=>moveItem(ds,i,shiftDay(ds,-1)));
+  add('Move to '+shortDay(shiftDay(ds,1))+' ›',()=>moveItem(ds,i,shiftDay(ds,1)));
+  add('Remove',()=>removeItem(ds,i),'danger');
+  document.body.appendChild(m);
+  const r=btn.getBoundingClientRect(), w=m.offsetWidth, h=m.offsetHeight;
+  m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';
+  m.style.top=((r.bottom+h+8>innerHeight)?(r.top-h-4):(r.bottom+4))+'px';
+  m.querySelector('button').focus({preventScroll:true}); }
+document.addEventListener('click',e=>{ const m=document.getElementById('wbMenu'); if(m&&!m.contains(e.target)) wbCloseMenu(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('wbMenu')){ e.stopPropagation(); wbCloseMenu(); } },true);
+window.addEventListener('scroll',wbCloseMenu,true);
 function weekKey(ds){ const [y,m,d]=ds.split('-').map(Number); const dt=new Date(y,m-1,d); dt.setDate(dt.getDate()-dt.getDay()); return iso(dt); }
 function focusList(key){ const w=db.weeks[key]; return (w&&Array.isArray(w.focus))?w.focus:[]; }
 function focusSlot(key,i){ if(!db.weeks[key]||!Array.isArray(db.weeks[key].focus)) db.weeks[key]={focus:[]};
@@ -3147,9 +3187,9 @@ function wbDayCol(ds){
       if(extra&&!tx.value.trim()){ dd.win.splice(i,1); save(); rebuild(); return; }   // an emptied extra leaves the list
       planSlot(dd,i).text=tx.value; save(); updateWeekProgress(); renderPlanMini(); });
     row.append(ck.wrap,lw);
-    if(extra){ const x=document.createElement('button'); x.type='button'; x.className='wb-del'; x.textContent='✕';
-      x.title='Remove'; x.setAttribute('aria-label','Remove item');
-      x.onclick=()=>{ const dd=getDay(ds); dd.win.splice(i,1); save(); rebuild(); };
+    if((item.text||'').trim()){ const x=document.createElement('button'); x.type='button'; x.className='wb-opt'; x.textContent='⋯';
+      x.title='Item options'; x.setAttribute('aria-label','Options for '+item.text); x.setAttribute('aria-haspopup','menu');
+      x.onclick=e=>{ e.stopPropagation(); wbItemMenu(x,ds,i); };
       row.appendChild(x); }
     return row; };
   for(let i=0;i<3;i++) col.appendChild(slotRow(i,false));
