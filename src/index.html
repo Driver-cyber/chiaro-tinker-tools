@@ -284,6 +284,10 @@ body.cream #openArt{filter:none}
 .wbm-x{flex:none;border:none;background:transparent;color:var(--muted);font-size:13px;padding:2px 6px;border-radius:6px;cursor:pointer}
 .wbm-x:hover{color:var(--danger);background:rgba(240,112,95,.10)}
 .wb-more-panel .wb-add{margin-top:6px;font-size:13.5px}
+.wbm-sub{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:10px 2px 2px}
+.wbm-n{flex:none;width:18px;height:18px;border-radius:50%;border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);color:var(--accent);font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-right:-4px}
+.wbm-row.three input{font-weight:600}
+.wbm-row.empty input::placeholder{color:var(--muted);opacity:.6;font-weight:400}
 .dm-head-r{display:flex;align-items:center;gap:12px}
 .wb-opt{flex:none;border:none;background:transparent;color:var(--muted);padding:0 2px;font-size:15px;line-height:1;letter-spacing:-1px;opacity:.35;cursor:pointer;border-radius:5px}
 .wb-slot:hover .wb-opt,.wb-slot:focus-within .wb-opt{opacity:.8}
@@ -641,7 +645,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}   /* room so t
 <body>
 
 <div class="appbar">
-  <div class="brand"><span class="brand-lamp" aria-hidden="true"></span><span>Chiaro Tinker Tools<small>a personal tool belt &amp; studio · CTT v0.14.3</small></span></div>
+  <div class="brand"><span class="brand-lamp" aria-hidden="true"></span><span>Chiaro Tinker Tools<small>a personal tool belt &amp; studio · CTT v0.14.4</small></span></div>
   <div class="maintabs">
     <div class="maintab active" data-m="opening" onclick="switchMain('opening')">Opening</div>
     <div class="maintab" data-m="journal" onclick="switchMain('journal')">Project Journal</div>
@@ -1365,7 +1369,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}   /* room so t
     <summary style="cursor:pointer;font-weight:600;font-size:14px">Blueprint</summary>
     <div class="sync-note" style="font-size:13px;line-height:1.7;margin-top:8px">
       A seven-day board with three slots per day — sketch the week's skeleton (Sunday works well), check things off as they land, and come back to re-ground when the day goes sideways. Today's three also show on the Time Card. It's a compass, not a task manager: three per day is the whole point.<br><br>
-      <strong>This week's focus</strong> sits above the board: three for the whole week, the frame the days sit in. Under each day, <em>▸ more</em> shows a count of everything past the three; click it and that day's list opens in one panel across the whole week (Enter adds, ✕ removes, the day chips send an item to any day this week). Each of the three has a ⋯ to move it a day either way. Old free-form notes moved into these lists line by line; the original text is kept.<br><br>
+      <strong>This week's focus</strong> sits above the board: three for the whole week, the frame the days sit in. Under each day, <em>▸ more</em> shows a count of everything past the three; click it and that day's three and its list open in one panel across the whole week, where long items read in full (Enter adds, ✕ removes, the day chips send an item to any day this week). Each of the three has a ⋯ to move it a day either way. Old free-form notes moved into these lists line by line; the original text is kept.<br><br>
       <strong>Day</strong> (or tap a day's name on the board) opens <strong>the day's map</strong>: an hour grid for sketching where the time goes. The day's items wait in a tray on the left: drag a card onto the hours and it becomes a half-hour block. Drag across empty hours to make a block, drag it to move, drag its top or bottom edge to stretch, double-click to rename, ✕ to remove. The <strong>Now</strong> card follows the clock (the block under the now-line, else the next one); click any block, event or card to point it there, or empty hours to hand it back. <em>▶ Start timer</em> rings the tinker's bell for the time left in that block and floats it. <em>☕ + Break</em> drops a 15-minute break into the next open quarter hour. It's a napkin, not a calendar: nothing here ever reaches Outlook.<br><br>
       <strong>Outlook, view-only:</strong> <em>Import .ics</em> (classic Outlook → File → Save Calendar) or <em>↻ Pull feed</em> (a published calendar link stored as a secret on your sync Worker; see <code>sync/SYNC-SETUP.md</code>) lays your real meetings underneath as dim shadows to plan around. That copy stays on the device that fetched it: never synced, never exported, gone with <em>Forget</em>.
     </div>
@@ -1487,7 +1491,9 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}   /* room so t
 
 <script>
 /* =====================================================================
-   Chiaro Tinker Tools (CTT) v0.14.3 — forked from PJT 3.3.0. Single-file HTML.
+   Chiaro Tinker Tools (CTT) v0.14.4 — forked from PJT 3.3.0. Single-file HTML.
+   v0.14.4: the week's full-width panel shows the day's three (numbered, mirrored live with
+   the column) above its more; a clipped column item shows in full on hover.
    v0.14.3: day-map blocks stretch from the top edge as well as the bottom; both edges are
    wider zones (up to 12px, scaled on short blocks) with a handle that lights on hover.
    v0.14.2: each day's "more" opens in one full-width panel under the week (day chips to move
@@ -3184,7 +3190,23 @@ function renderWeekFocus(){
   focusProg(); }
 function focusProg(){ const f=focusList(weekDates()[0]).filter(w=>w&&(w.text||'').trim());
   document.getElementById('wkFocusProg').textContent=f.length?(f.filter(w=>w.done).length+' / '+f.length+' done'):''; }
-function renderWeekBoard(){
+// One of the three shows in its column and (when its day is open) in the
+// panel. Typing or checking in either mirrors into the other without a
+// re-render, so neither loses the cursor.
+function wbMirror(src,ds,i){ const key=ds+':'+i, it=(db.timecard.days[ds]&&db.timecard.days[ds].win[i])||{text:'',done:false};
+  document.querySelectorAll('input[data-wb="'+key+'"]').forEach(inp=>{ if(inp===src) return;
+    if(document.activeElement!==inp) inp.value=it.text||'';
+    const lw=inp.closest('.ck-label'), wrap=lw&&lw.parentElement.querySelector('.ck-wrap'); if(!wrap) return;
+    wrap.classList.toggle('done',!!it.done); lw.classList.toggle('ck-done',!!it.done);
+    const b=wrap.querySelector('.ck'); if(b) b.setAttribute('aria-checked',it.done?'true':'false'); }); }
+// Re-rendering the board must not steal the cursor: remember which item
+// input had it (column or panel) and put it back.
+function wbKeepFocus(fn){ const a=document.activeElement, key=a&&a.dataset&&a.dataset.wb?(a.dataset.wbz+'|'+a.dataset.wb):null;
+  const pos=key?[a.selectionStart,a.selectionEnd]:null; fn();
+  if(!key) return; const [z,k]=key.split('|'), b=document.querySelector('input[data-wbz="'+z+'"][data-wb="'+k+'"]');
+  if(b&&b!==a){ b.focus({preventScroll:true}); try{ b.setSelectionRange(pos[0],pos[1]); }catch(_){} } }
+function renderWeekBoard(){ wbKeepFocus(renderWeekBoardNow); }
+function renderWeekBoardNow(){
   const days=weekDates();
   document.getElementById('weekLabel').textContent='Week of '+dowName(days[0]);
   renderWeekFocus();
@@ -3214,11 +3236,14 @@ function wbDayCol(ds){
     const row=document.createElement('div'); row.className='wb-slot';
     const lw=document.createElement('span'); lw.className='ck-label'+(item.done?' ck-done':'');
     const tx=document.createElement('input'); tx.type='text'; tx.value=item.text||''; tx.placeholder='·'; lw.appendChild(tx);
+    tx.dataset.wb=ds+':'+i; tx.dataset.wbz='col'; if(item.text) tx.title=item.text;   // hover reads a clipped item in full
+    const had=!!(item.text||'').trim();   // at render time: typing mutates item live
     const ck=makeCheck(!!item.done, lw, dn=>{ const dd=getDay(ds); planSlot(dd,i).text=tx.value; planSlot(dd,i).done=dn;
-      updateWeekProgress(); renderPlanMini(); save(); });
-    let tt=null; tx.addEventListener('input',()=>{ clearTimeout(tt); tt=setTimeout(()=>{ const dd=getDay(ds);
-      if(planSlot(dd,i).text!==tx.value){ planSlot(dd,i).text=tx.value; save(); } },800); });
-    tx.addEventListener('change',()=>{ clearTimeout(tt); const dd=getDay(ds); planSlot(dd,i).text=tx.value; save(); updateWeekProgress(); renderPlanMini(); });
+      wbMirror(tx,ds,i); updateWeekProgress(); renderPlanMini(); save(); });
+    let tt=null; tx.addEventListener('input',()=>{ const dd=getDay(ds); planSlot(dd,i).text=tx.value; wbMirror(tx,ds,i);
+      clearTimeout(tt); tt=setTimeout(save,800); });
+    tx.addEventListener('change',()=>{ clearTimeout(tt); const dd=getDay(ds); planSlot(dd,i).text=tx.value; save(); updateWeekProgress(); renderPlanMini();
+      if(had!==!!tx.value.trim()) renderWeekBoard(); });   // filled or emptied: its ⋯ and the panel's controls follow
     row.append(ck.wrap,lw);
     if((item.text||'').trim()){ const x=document.createElement('button'); x.type='button'; x.className='wb-opt'; x.textContent='⋯';
       x.title='Item options'; x.setAttribute('aria-label','Options for '+item.text); x.setAttribute('aria-haspopup','menu');
@@ -3236,28 +3261,39 @@ function wbDayCol(ds){
 // The selected day's "more", across the full width of the week: room to read
 // each item, and its controls in plain sight — check, day chips to send it to
 // any day this week (plus the day across the week's edge), and ✕.
-function renderMorePanel(){
+function renderMorePanel(){ wbKeepFocus(renderMorePanelNow); }
+function renderMorePanelNow(){
   const box=document.getElementById('wbMorePanel'), days=weekDates();
   if(!wbSel){ box.classList.add('hidden'); box.innerHTML=''; return; }
   const ds=wbSel, day=db.timecard.days[ds], idx=wbExtras(ds);
   box.classList.remove('hidden'); box.innerHTML='';
   const head=document.createElement('div'); head.className='wbm-head';
-  const t=document.createElement('span'); t.innerHTML='<b>'+escapeHtml(dowName(ds))+'</b> · more'+(idx.length?' · '+idx.length:'');
+  const t=document.createElement('span'); t.innerHTML='<b>'+escapeHtml(dowName(ds))+'</b> · the three'+(idx.length?' + '+idx.length+' more':'');
   const close=document.createElement('button'); close.type='button'; close.className='ghost small'; close.textContent='✕';
   close.title='Close'; close.setAttribute('aria-label','Close this day’s more'); close.onclick=()=>wbToggleMore(ds);
   head.append(t,close); box.appendChild(head);
   const rerender=focusAdd=>{ renderWeekBoard(); renderPlanMini(); if(focusAdd){ const a=document.querySelector('#wbMorePanel .wb-add'); if(a) a.focus({preventScroll:true}); } };
-  if(!idx.length){ const e=document.createElement('div'); e.className='wbm-empty'; e.textContent='Nothing past the three yet.'; box.appendChild(e); }
-  idx.forEach(i=>{ const w=day.win[i];
-    const row=document.createElement('div'); row.className='wbm-row';
+  const sub=txt=>{ const h=document.createElement('div'); h.className='wbm-sub'; h.textContent=txt; box.appendChild(h); };
+  const ph=['First thing','Second','Third'];
+  // The three, duplicated from the columns (same slots, mirrored live), then the more.
+  const itemRow=i=>{ const three=i<3, w=(day&&day.win&&day.win[i])||{text:'',done:false}, filled=!!(w.text||'').trim();
+    const row=document.createElement('div'); row.className='wbm-row'+(three?' three':'')+(filled?'':' empty');
     const lw=document.createElement('span'); lw.className='ck-label'+(w.done?' ck-done':'');
-    const tx=document.createElement('input'); tx.type='text'; tx.value=w.text; tx.setAttribute('aria-label','Item'); lw.appendChild(tx);
-    const ck=makeCheck(!!w.done, lw, dn=>{ const dd=getDay(ds); planSlot(dd,i).text=tx.value; planSlot(dd,i).done=dn; save(); updateWeekProgress(); renderPlanMini(); });
-    let tt=null; tx.addEventListener('input',()=>{ clearTimeout(tt); tt=setTimeout(()=>{ const dd=getDay(ds);
-      if(planSlot(dd,i).text!==tx.value){ planSlot(dd,i).text=tx.value; save(); } },800); });
-    tx.addEventListener('change',()=>{ clearTimeout(tt); const dd=getDay(ds);
-      if(!tx.value.trim()){ dd.win.splice(i,1); save(); rerender(); return; }   // an emptied item leaves the list
-      planSlot(dd,i).text=tx.value; save(); renderPlanMini(); });
+    const tx=document.createElement('input'); tx.type='text'; tx.value=w.text||''; tx.setAttribute('aria-label',three?'Priority '+(i+1):'Item');
+    if(three){ tx.placeholder=ph[i]; tx.dataset.wb=ds+':'+i; tx.dataset.wbz='pan'; }
+    lw.appendChild(tx);
+    const ck=makeCheck(!!w.done, lw, dn=>{ const dd=getDay(ds); planSlot(dd,i).text=tx.value; planSlot(dd,i).done=dn; if(three) wbMirror(tx,ds,i); save(); updateWeekProgress(); renderPlanMini(); });
+    let tt=null; tx.addEventListener('input',()=>{ if(three){ planSlot(getDay(ds),i).text=tx.value; wbMirror(tx,ds,i); }
+      clearTimeout(tt); tt=setTimeout(()=>{ const dd=getDay(ds);
+      if(planSlot(dd,i).text!==tx.value) planSlot(dd,i).text=tx.value; save(); },800); });
+    let done=false; const commit=()=>{ if(done) return; clearTimeout(tt); const dd=getDay(ds);
+      if(!tx.value.trim()){ done=true; if(three){ dd.win[i]={text:'',done:false}; } else dd.win.splice(i,1); save(); rerender(); return; }   // emptied: one of the three keeps its slot; a more item leaves the list
+      planSlot(dd,i).text=tx.value; save(); renderPlanMini(); if(!filled){ done=true; rerender(); } };
+    tx.addEventListener('change',commit);
+    tx.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); commit(); } });
+    if(three){ const n=document.createElement('span'); n.className='wbm-n'; n.textContent=i+1; row.appendChild(n); }
+    row.append(ck.wrap,lw);
+    if(!filled){ box.appendChild(row); return; }   // an empty slot is just a place to type
     const chips=document.createElement('span'); chips.className='wbm-chips';
     const chip=(to,label,title)=>{ const c=document.createElement('button'); c.type='button'; c.className='wbm-chip'+(to===ds?' here':'');
       c.textContent=label; c.title=to===ds?'It’s here':title; c.disabled=to===ds;
@@ -3267,7 +3303,11 @@ function renderMorePanel(){
     if(ds===days[6]){ const nx=shiftDay(ds,1); chip(nx,shortDay(nx)+' ›','Move to '+shortDay(nx)+' (next week)'); }
     const x=document.createElement('button'); x.type='button'; x.className='wbm-x'; x.textContent='✕'; x.title='Remove'; x.setAttribute('aria-label','Remove '+w.text);
     x.onclick=()=>removeItem(ds,i);
-    row.append(ck.wrap,lw,chips,x); box.appendChild(row); });
+    row.append(chips,x); box.appendChild(row); };
+  sub('The three'); [0,1,2].forEach(itemRow);
+  sub('More');
+  if(!idx.length){ const e=document.createElement('div'); e.className='wbm-empty'; e.textContent='Nothing past the three yet.'; box.appendChild(e); }
+  idx.forEach(itemRow);
   const add=document.createElement('input'); add.type='text'; add.className='wb-add'; add.placeholder='+ add an item to '+shortDay(ds); add.setAttribute('aria-label','Add an item');
   add.addEventListener('keydown',e=>{ if(e.key!=='Enter') return; e.preventDefault(); const v=add.value.trim(); if(!v) return;
     const dd=getDay(ds); while(dd.win.length<3) dd.win.push({text:'',done:false});

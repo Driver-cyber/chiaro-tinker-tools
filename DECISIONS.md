@@ -972,6 +972,24 @@
       at 30, 40, 18 and 8; the regress suite only needed its selector
       pointed at `.dm-grip.bot`.
 
+* **[2026-12-02] v0.14.4 — the day's three join the full-width panel (Chad).**
+  The narrow columns clip long priorities. Before, they could only be read or
+  edited there.
+    * *What changed:* the panel now opens with **The three** (numbered 1–3,
+      in bold), then **More**. The header reads "… · the three + N more".
+    * *Same items, not copies:* the three are the same `win[0..2]` slots the
+      columns show. Typing or checking in either place mirrors into the other
+      as you go, with no re-render, so the cursor never jumps.
+      `wbKeepFocus` puts the cursor back whenever the board does re-render.
+    * *Controls:* each filled item gets day chips and ✕. A chip move keeps its
+      rank when the target day has an empty slot among its three. ✕, or
+      clearing the text, empties the slot and keeps it, so the more items
+      never shift up into the three. An empty slot is just a place to type
+      ("First thing" / "Second" / "Third"). Enter commits.
+    * *Small extra:* hovering a clipped column item shows it in full.
+    * *Verified:* the new suite passed 21/21. The earlier suites passed at 30,
+      14, 40, 8 and 18; their row selectors were scoped to the more rows.
+
 ## 💡 The Parking Lot (Future Ideas — deliberately open)
 * ~~**Intention-on-open / enough-on-close ritual**~~ — **SHIPPED in base form:**
   intention-on-open as the Opening tab (v0.3.0), enough-on-close as the
