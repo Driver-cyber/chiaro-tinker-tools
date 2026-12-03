@@ -53,18 +53,34 @@ button{font:inherit;color:inherit}
 .top{flex:none;display:flex;align-items:center;justify-content:space-between;padding:10px 16px 0;height:52px}
 .top .when{font-size:13px;color:var(--muted);letter-spacing:.02em}
 .top .when b{color:var(--ink);font-weight:600}
-.menu-btn{width:44px;height:44px;margin-right:-8px;border:none;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer}
-.menu-btn i{width:6px;height:6px;border-radius:50%;background:var(--muted);display:block}
-.menu-btn:active{background:var(--bg2)}
-.menu{position:fixed;top:calc(env(safe-area-inset-top) + 56px);right:12px;z-index:30;background:var(--bg2);border:1px solid var(--line);border-radius:16px;
-  box-shadow:var(--shadow);padding:6px;min-width:200px;transform-origin:top right;animation:menuIn .16s ease-out}
-@keyframes menuIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
-.menu button{display:flex;align-items:center;gap:12px;width:100%;border:none;background:transparent;padding:12px 14px;border-radius:11px;font-size:16px;text-align:left;cursor:pointer}
-.menu button:active{background:var(--tray)}
-.menu button.on{color:var(--accent);font-weight:600}
-.menu .dot{width:10px;height:10px;border-radius:50%;background:currentColor;opacity:.35;flex:none}
-.menu button.on .dot{opacity:1}
-.scrim{position:fixed;inset:0;z-index:29}
+.top{justify-content:flex-start}
+
+/* ---------- the fan: a quiet button in the corner; three bubbles arc out of it ---------- */
+.fan{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:52px;height:52px;z-index:31}
+.fab{position:absolute;inset:0;border-radius:50%;border:1px solid var(--line);background:var(--bg2);box-shadow:var(--shadow);cursor:pointer;padding:0;transition:transform .25s cubic-bezier(.3,1.5,.5,1),background .2s}
+.fab:active{transform:scale(.92)}
+.fab i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--muted);transition:transform .28s cubic-bezier(.3,1.4,.5,1),opacity .2s}
+.fab i:nth-child(1){transform:translate(-9px,0)}
+.fab i:nth-child(3){transform:translate(9px,0)}
+.fab::before,.fab::after{content:'';position:absolute;left:50%;top:50%;width:18px;height:2px;margin:-1px -9px;border-radius:1px;background:var(--ink);opacity:0;transform:rotate(0) scaleX(.2);transition:transform .28s cubic-bezier(.3,1.4,.5,1),opacity .2s}
+.fan.open .fab{background:var(--tray)}
+.fan.open .fab i{transform:none;opacity:0}
+.fan.open .fab::before{opacity:1;transform:rotate(45deg)}
+.fan.open .fab::after{opacity:1;transform:rotate(-45deg)}
+.sat{--h:30;position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;border:none;padding:0;cursor:pointer;
+  background:radial-gradient(circle at 34% 28%,hsl(var(--h) 95% 86%) 0,hsl(var(--h) 74% 62%) 40%,hsl(var(--h) 58% 45%) 100%);
+  box-shadow:0 6px 14px rgba(0,0,0,.35),inset 0 -4px 8px hsl(var(--h) 60% 28% / .5),inset 0 3px 4px rgba(255,255,255,.4);
+  transform:translate(0,0) scale(.3);opacity:0;pointer-events:none;
+  transition:transform .34s cubic-bezier(.3,1.45,.5,1),opacity .18s;transition-delay:0s}
+.fan.open .sat{transform:translate(var(--x),var(--y));opacity:1;pointer-events:auto;transition-delay:var(--d)}
+.sat:active{filter:brightness(.92)}
+.sat svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:hsl(var(--h) 60% 18%);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.sat .lbl{position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;padding:5px 11px;border-radius:13px;box-shadow:var(--shadow);pointer-events:none}
+.sat[data-side=up] .lbl{right:auto;left:50%;top:auto;bottom:calc(100% + 8px);transform:translateX(-50%)}
+.sat[data-side=diag] .lbl{top:auto;bottom:62%;right:calc(100% + 4px);transform:none}
+.sat.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--accent),0 6px 14px rgba(0,0,0,.35),inset 0 -4px 8px hsl(var(--h) 60% 28% / .5),inset 0 3px 4px rgba(255,255,255,.4)}
+.fan-scrim{position:fixed;inset:0;z-index:30;background:rgba(10,8,14,.42);opacity:0;pointer-events:none;transition:opacity .2s}
+.fan-scrim.open{opacity:1;pointer-events:auto}
 
 /* ---------- the board: strip · stage · counter ---------- */
 .board{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -120,14 +136,14 @@ button{font:inherit;color:inherit}
 .note small{display:block;color:var(--muted);font-size:13px;margin-top:6px;opacity:1}
 
 /* free play controls */
-.play-ctl{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 16px 14px}
+.play-ctl{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 84px 14px 16px}   /* room on the right for the fan */
 .step{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);font-size:24px;line-height:1;cursor:pointer}
 .play-ctl input{width:84px;height:48px;text-align:center;font-family:var(--round);font-weight:800;font-size:24px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)}
 .go{height:48px;padding:0 22px;border-radius:24px;border:none;background:var(--accent);color:#1a1310;font-weight:700;font-size:16px;cursor:pointer}
 .go:active,.step:active{transform:scale(.96)}
 
 /* ---------- activity ---------- */
-.log{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 18px 40px;user-select:text;-webkit-user-select:text}
+.log{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 18px 104px;user-select:text;-webkit-user-select:text}
 .log h2{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:26px 2px 10px;font-weight:700}
 .card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:16px}
 .big{display:flex;align-items:baseline;gap:10px}
@@ -182,7 +198,6 @@ button{font:inherit;color:inherit}
 <body>
 <div class="top">
   <div class="when" id="when"></div>
-  <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-haspopup="menu" aria-expanded="false"><i></i><i></i><i></i></button>
 </div>
 
 <!-- Today + Free play share one board -->
@@ -199,6 +214,12 @@ button{font:inherit;color:inherit}
 </main>
 
 <section class="log hidden" id="log"></section>
+
+<div class="fan-scrim" id="fanScrim"></div>
+<nav class="fan" id="fan" aria-label="Screens">
+  <div id="fanItems" role="menu"></div>
+  <button class="fab" id="menuBtn" type="button" aria-label="Menu" aria-haspopup="menu" aria-controls="fanItems" aria-expanded="false"><i></i><i></i><i></i></button>
+</nav>
 
 <script>
 'use strict';
@@ -399,14 +420,24 @@ function ask(title,body,okLabel,danger,onOk){ const bg=document.createElement('d
 let toastT=null;
 function toast(msg){ const old=document.querySelector('.toast'); if(old) old.remove(); clearTimeout(toastT);
   const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); toastT=setTimeout(()=>t.remove(),2400); }
-const MODES=[['track','Today'],['play','Free play'],['log','Activity']];
-function closeMenu(){ const m=document.querySelector('.menu'), s=document.querySelector('.scrim'); if(m) m.remove(); if(s) s.remove(); $('menuBtn').setAttribute('aria-expanded','false'); }
-$('menuBtn').onclick=()=>{ if(document.querySelector('.menu')) return closeMenu();
-  const s=document.createElement('div'); s.className='scrim'; s.onclick=closeMenu;
-  const m=document.createElement('div'); m.className='menu'; m.setAttribute('role','menu');
-  MODES.forEach(([k,l])=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('role','menuitem'); b.className=k===mode?'on':'';
-    b.innerHTML='<span class="dot"></span>'+l; b.onclick=()=>{ closeMenu(); go(k); }; m.appendChild(b); });
-  document.body.append(s,m); $('menuBtn').setAttribute('aria-expanded','true'); m.querySelector('button').focus({preventScroll:true}); };
+// Three bubbles fan out of the corner button along a quarter arc: up, up-left, left.
+const MODES=[['track','Today',14,'<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'],
+  ['play','Free play',38,'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/><circle cx="16" cy="16" r="3"/>'],
+  ['log','Activity',156,'<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="17.5" r="1.2"/>']];
+(function buildFan(){ const box=$('fanItems'), R=100, SIDE=['up','diag','left'];   // each label sits outward along its own ray, clear of its neighbours
+  MODES.forEach(([k,l,h,icon],i)=>{ const a=Math.PI/2+i*Math.PI/4;   // 90°, 135°, 180°
+    const b=document.createElement('button'); b.type='button'; b.className='sat'; b.dataset.k=k; b.setAttribute('role','menuitem'); b.setAttribute('aria-label',l); b.tabIndex=-1; b.dataset.side=SIDE[i];
+    b.style.setProperty('--h',h); b.style.setProperty('--x',(Math.cos(a)*R).toFixed(1)+'px'); b.style.setProperty('--y',(-Math.sin(a)*R).toFixed(1)+'px'); b.style.setProperty('--d',(i*40)+'ms');
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icon+'</svg><span class="lbl">'+l+'</span>';
+    b.onclick=()=>{ closeMenu(); if(k!==mode) go(k); }; box.appendChild(b); }); })();
+const fanOpen=()=>$('fan').classList.contains('open');
+function closeMenu(){ $('fan').classList.remove('open'); $('fanScrim').classList.remove('open'); $('menuBtn').setAttribute('aria-expanded','false');
+  document.querySelectorAll('.sat').forEach(b=>b.tabIndex=-1); }
+function openMenu(){ document.querySelectorAll('.sat').forEach(b=>{ b.classList.toggle('on',b.dataset.k===mode); b.tabIndex=0; });
+  $('fan').classList.add('open'); $('fanScrim').classList.add('open'); $('menuBtn').setAttribute('aria-expanded','true');
+  const cur=document.querySelector('.sat.on')||document.querySelector('.sat'); cur.focus({preventScroll:true}); }
+$('menuBtn').onclick=()=>fanOpen()?closeMenu():openMenu();
+$('fanScrim').onclick=closeMenu;
 addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeMenu(); const mb=document.querySelector('.modal-bg'); if(mb) mb.remove(); } });
 function go(k){ mode=k; R=null;
   $('board').classList.toggle('hidden',k==='log'); $('log').classList.toggle('hidden',k!=='log'); $('playCtl').classList.toggle('hidden',k!=='play');

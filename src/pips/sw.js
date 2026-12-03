@@ -1,5 +1,5 @@
 /* =====================================================================
-   Pips · service worker · v1
+   Pips · service worker · v2
    The tally opens with no signal at all.
 
    - Caches the SHELL only (this page, manifest, icons). Never touches data:
@@ -10,7 +10,7 @@
      next online open; offline falls back to the cached page.
    - Bump CACHE on release-worthy edits or the old page sticks around.
    ===================================================================== */
-const CACHE = 'pips-v1';
+const CACHE = 'pips-v2';
 const SHELL = [
   './',
   './index.html',

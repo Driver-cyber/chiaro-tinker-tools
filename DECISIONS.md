@@ -1039,6 +1039,21 @@
       - every Activity action;
       - import cleanup;
       - storage isolation.
+    * *2026-12-03, later — the menu became a radial fan (Chad).*
+      - The top-right ⋯ is gone; a quiet round button now sits in the
+        bottom-right corner, within thumb reach.
+      - Tapping it dims the screen and arcs three pop-it bubbles out along
+        a quarter circle, 100px out: **Today** (coral, up), **Free play**
+        (amber, up-left), **Activity** (mint, left).
+      - Each label sits outward along its own bubble's ray, so none can
+        collide. The current screen is ringed. The button turns into ✕.
+        Tapping outside, or pressing Escape, folds it back.
+      - Free play's controls and the Activity list leave room for the
+        corner.
+      - Service worker cache bumped to `pips-v2`.
+      - *Verified:* 43/43, adding checks for the corner placement, the arc
+        geometry, the current-screen ring, no overlaps, closing, and the
+        controls clearance.
 
 ## 💡 The Parking Lot (Future Ideas — deliberately open)
 * ~~**Intention-on-open / enough-on-close ritual**~~ — **SHIPPED in base form:**
