@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#131117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3EEE6" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pips">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<title>Pips</title>
+<!--
+  Pips · a day at a time — a CTT workshop. A daily tally you pop like a
+  fidget toy: one bubble per day counted, grouped like tally marks (ones,
+  fives, tens). Deliberately generic: it never says what is being counted.
+
+  One file, no build, no network calls. State lives in localStorage under
+  'pips-v1' (a few KB: dates only) through ONE seam, load()/save(). Export
+  writes it all to a JSON file; Import replaces it after a confirm. This
+  page shares an origin with CTT, so it touches no key but its own.
+
+  The ritual: day N presents N as tally groups, one group at a time. A ten
+  pops into two fives, a five into five ones, and each one pops flat. The
+  counter climbs with every one. The FIRST pop counts the day; the rest is
+  ceremony, so leaving halfway never loses the day.
+
+  Closing is the point: once today is counted the screen says so and has
+  nothing else to offer. No streak-break alarms, no reminders, no badges.
+-->
+<style>
+:root{
+  --bg:#131117; --bg2:#1B1820; --tray:#211D27; --tray-edge:#2C2733; --ink:#F2ECE4; --muted:#9C93A6; --line:#2E2936;
+  --accent:#F2A65A; --danger:#EF7A6B; --shadow:0 10px 30px rgba(0,0,0,.45);
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --round:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --u:56px; --u-base:56px;   /* one bubble's size; set from the stage by fit() */
+}
+@media (prefers-color-scheme:light){ :root{
+  --bg:#F3EEE6; --bg2:#ECE5DA; --tray:#E6DDD0; --tray-edge:#D8CDBD; --ink:#2A2430; --muted:#7D7286; --line:#DCD2C4;
+  --accent:#D9822B; --danger:#C9503F; --shadow:0 10px 30px rgba(60,40,20,.14); } }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-user-select:none;user-select:none;overflow:hidden}
+button{font:inherit;color:inherit}
+.hidden{display:none!important}
+
+/* ---------- top bar: a whisper, then out of the way ---------- */
+.top{flex:none;display:flex;align-items:center;justify-content:space-between;padding:10px 16px 0;height:52px}
+.top .when{font-size:13px;color:var(--muted);letter-spacing:.02em}
+.top .when b{color:var(--ink);font-weight:600}
+.menu-btn{width:44px;height:44px;margin-right:-8px;border:none;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+.menu-btn i{width:6px;height:6px;border-radius:50%;background:var(--muted);display:block}
+.menu-btn:active{background:var(--bg2)}
+.menu{position:fixed;top:calc(env(safe-area-inset-top) + 56px);right:12px;z-index:30;background:var(--bg2);border:1px solid var(--line);border-radius:16px;
+  box-shadow:var(--shadow);padding:6px;min-width:200px;transform-origin:top right;animation:menuIn .16s ease-out}
+@keyframes menuIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;border:none;background:transparent;padding:12px 14px;border-radius:11px;font-size:16px;text-align:left;cursor:pointer}
+.menu button:active{background:var(--tray)}
+.menu button.on{color:var(--accent);font-weight:600}
+.menu .dot{width:10px;height:10px;border-radius:50%;background:currentColor;opacity:.35;flex:none}
+.menu button.on .dot{opacity:1}
+.scrim{position:fixed;inset:0;z-index:29}
+
+/* ---------- the board: strip · stage · counter ---------- */
+.board{flex:1;min-height:0;display:flex;flex-direction:column}
+.strip{flex:none;min-height:54px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;padding:6px 18px}
+.strip svg{display:block;animation:glyphIn .42s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes glyphIn{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}
+.stage{flex:1;min-height:0;position:relative;margin:4px 16px;border-radius:32px;background:var(--tray);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.04),inset 0 -3px 0 rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;touch-action:none;overflow:hidden}
+.grp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.32);transition:transform .42s cubic-bezier(.5,0,.75,0),opacity .42s}
+.grp.settle{transform:translateY(-46%) scale(.18);opacity:0}
+.row{display:flex;gap:calc(var(--u)*.18);align-items:center;justify-content:center}
+
+/* a bubble: a silicone dome in its decade's hue; popped, a dimple */
+.b{--h:30;position:relative;border:none;padding:0;border-radius:50%;cursor:pointer;flex:none;touch-action:none;
+  background:radial-gradient(circle at 34% 28%,hsl(var(--h) 95% 88%) 0,hsl(var(--h) 78% 66%) 32%,hsl(var(--h) 62% 50%) 78%,hsl(var(--h) 55% 42%) 100%);
+  box-shadow:0 calc(var(--u)*.09) calc(var(--u)*.2) rgba(0,0,0,.32),inset 0 calc(var(--u)*-.08) calc(var(--u)*.14) hsl(var(--h) 60% 30% / .55),inset 0 calc(var(--u)*.05) calc(var(--u)*.06) rgba(255,255,255,.45);
+  transition:transform .12s}
+.b1{width:var(--u);height:var(--u)}
+.b5{width:calc(var(--u)*2.1);height:calc(var(--u)*2.1)}
+.b10{width:calc(var(--u)*3.3);height:calc(var(--u)*3.3)}
+.b5::after,.b10::after{content:attr(data-s);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:var(--round);font-weight:800;color:hsl(var(--h) 70% 96% / .9);text-shadow:0 1px 2px hsl(var(--h) 60% 30% / .6)}
+.b5::after{font-size:calc(var(--u)*.62)}
+.b10::after{font-size:calc(var(--u)*.92)}
+.b:not(.popped):active{transform:scale(.94)}
+.b.popped{cursor:default;animation:press .26s cubic-bezier(.3,1.5,.5,1);
+  background:radial-gradient(circle at 50% 62%,hsl(var(--h) 52% 40%) 0,hsl(var(--h) 58% 50%) 55%,hsl(var(--h) 62% 58%) 100%);
+  box-shadow:inset 0 calc(var(--u)*.12) calc(var(--u)*.2) rgba(0,0,0,.5),inset 0 calc(var(--u)*-.03) calc(var(--u)*.05) rgba(255,255,255,.22),0 1px 0 rgba(255,255,255,.05)}
+@keyframes press{0%{transform:scale(1)}35%{transform:scale(.82)}70%{transform:scale(1.04)}100%{transform:scale(1)}}
+.b.burst{animation:burst .17s ease-in forwards;pointer-events:none}
+@keyframes burst{to{transform:scale(1.22);opacity:0}}
+.b.emerge{animation:emerge .44s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes emerge{from{transform:scale(.15);opacity:0}to{transform:none;opacity:1}}
+.spark{position:absolute;width:9px;height:9px;margin:-4.5px;border-radius:50%;pointer-events:none;background:hsl(var(--h) 85% 72%);animation:spark .55s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+
+.counter{flex:none;text-align:center;padding:8px 16px 18px;min-height:132px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.num{font-family:var(--round);font-weight:800;font-size:64px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.num.bump{animation:bump .22s ease-out}
+@keyframes bump{40%{transform:scale(1.12)}}
+.sub{margin-top:6px;font-size:14px;color:var(--muted);min-height:20px}
+.hint{font-size:17px;color:var(--ink);opacity:.85;margin-top:20px}
+.hint small{display:block;font-size:13px;color:var(--muted);margin-top:6px}
+.bar{width:min(240px,64vw);height:6px;border-radius:3px;background:var(--tray);margin:10px auto 0;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--accent);transition:width .6s cubic-bezier(.3,1,.4,1)}
+
+/* the day's summary, on the stage once it's counted */
+.summary{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center;animation:fadeUp .5s ease-out both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.glyphs{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;max-width:100%}
+.glyphs svg{animation:glyphIn .5s cubic-bezier(.3,1.6,.5,1) both}
+.note{font-size:16px;color:var(--ink);opacity:.8;max-width:280px;line-height:1.4}
+.note small{display:block;color:var(--muted);font-size:13px;margin-top:6px;opacity:1}
+
+/* free play controls */
+.play-ctl{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 16px 14px}
+.step{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);font-size:24px;line-height:1;cursor:pointer}
+.play-ctl input{width:84px;height:48px;text-align:center;font-family:var(--round);font-weight:800;font-size:24px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)}
+.go{height:48px;padding:0 22px;border-radius:24px;border:none;background:var(--accent);color:#1a1310;font-weight:700;font-size:16px;cursor:pointer}
+.go:active,.step:active{transform:scale(.96)}
+
+/* ---------- activity ---------- */
+.log{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 18px 40px;user-select:text;-webkit-user-select:text}
+.log h2{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:26px 2px 10px;font-weight:700}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:16px}
+.big{display:flex;align-items:baseline;gap:10px}
+.big .num{font-size:48px}
+.big span{color:var(--muted);font-size:15px}
+.goal-row{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px}
+.goal-row input{width:80px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:center;font-size:17px;font-weight:700}
+.days{list-style:none;margin:0;padding:0}
+.days li{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line);font-size:15px}
+.days li:last-child{border-bottom:none}
+.days .dn{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--round);font-weight:800;font-size:14px;color:#1d1620;
+  background:radial-gradient(circle at 34% 28%,hsl(var(--h) 95% 86%),hsl(var(--h) 70% 62%) 60%,hsl(var(--h) 58% 48%))}
+.days .dd{flex:1;min-width:0}
+.days .dd small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.days .x{flex:none;border:none;background:transparent;color:var(--muted);width:36px;height:36px;border-radius:10px;font-size:15px;cursor:pointer}
+.days .x:active{color:var(--danger);background:var(--tray)}
+.days li.five{border-bottom:2px solid var(--tray-edge)}
+.empty{color:var(--muted);font-size:15px;padding:6px 4px;line-height:1.5}
+.btn{height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:15px;cursor:pointer}
+.btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,var(--line))}
+.btn:active{transform:scale(.98)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.row-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row-in input[type=date]{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font-size:15px}
+.fine{color:var(--muted);font-size:13px;line-height:1.5;margin:10px 2px 0}
+.toggle{display:flex;align-items:center;justify-content:space-between;font-size:15px}
+.sw{width:52px;height:32px;border-radius:16px;border:none;background:var(--tray-edge);position:relative;cursor:pointer;transition:background .2s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw[aria-checked=true]{background:var(--accent)}
+.sw[aria-checked=true]::after{transform:translateX(20px)}
+.runs li{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14.5px}
+.runs li:last-child{border-bottom:none}
+.runs span{color:var(--muted)}
+
+/* modal + toast */
+.modal-bg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.modal{width:min(420px,100%);background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow);margin-bottom:env(safe-area-inset-bottom);animation:fadeUp .2s ease-out}
+.modal h3{margin:0 0 8px;font-size:19px}
+.modal p{margin:0 0 18px;color:var(--muted);line-height:1.45;font-size:15px}
+.modal .btns{justify-content:flex-end}
+.modal .ok{background:var(--accent);color:#1a1310;border:none;font-weight:700}
+.modal .ok.danger{background:var(--danger);color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;
+  box-shadow:var(--shadow);animation:fadeUp .2s ease-out;max-width:88vw;text-align:center}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+.confetti i{position:absolute;top:-30px;border-radius:50%;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) translateX(var(--sx)) rotate(240deg)}}
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important} }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="when" id="when"></div>
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-haspopup="menu" aria-expanded="false"><i></i><i></i><i></i></button>
+</div>
+
+<!-- Today + Free play share one board -->
+<main class="board" id="board">
+  <div class="strip" id="strip" aria-label="Counted so far"></div>
+  <div class="stage" id="stage"></div>
+  <div class="counter" id="counter"></div>
+  <div class="play-ctl hidden" id="playCtl">
+    <button class="step" type="button" id="minus" aria-label="One fewer">−</button>
+    <input id="playN" type="number" inputmode="numeric" min="1" max="100" value="43" aria-label="How many">
+    <button class="step" type="button" id="plus" aria-label="One more">+</button>
+    <button class="go" type="button" id="playGo">Pop</button>
+  </div>
+</main>
+
+<section class="log hidden" id="log"></section>
+
+<script>
+'use strict';
+/* ================= storage seam ================= */
+const KEY='pips-v1';
+const fresh=()=>({v:1,goal:50,days:[],runs:[],sound:true});
+let S=load();
+function load(){ try{ const raw=localStorage.getItem(KEY); if(raw) return normalize(JSON.parse(raw)); }catch(_){} return fresh(); }
+function normalize(o){ const s=Object.assign(fresh(),o&&typeof o==='object'?o:{});
+  s.days=(Array.isArray(s.days)?s.days:[]).filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.d)).map(x=>({d:x.d,at:+x.at||0}));
+  const seen=new Set(); s.days=s.days.filter(x=>!seen.has(x.d)&&seen.add(x.d)).sort((a,b)=>a.d<b.d?-1:1);
+  s.runs=Array.isArray(s.runs)?s.runs:[]; s.goal=Math.max(1,Math.min(999,parseInt(s.goal,10)||50)); s.sound=s.sound!==false; s.v=1; return s; }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); return true; }catch(_){ toast('Couldn’t save on this device. Export a copy from Activity.'); return false; } }
+
+/* ================= dates ================= */
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dkey(new Date());
+const parseD=k=>{ const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d); };
+const fmtD=k=>parseD(k).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+const fmtT=ts=>ts?new Date(ts).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'';
+const countedToday=()=>S.days.some(x=>x.d===today());
+
+/* ================= look ================= */
+// Five decades, five hues: a pop-it's rainbow, turned down a notch.
+const PAL=[14,38,156,204,268];
+const hueFor=i=>PAL[i%PAL.length];
+function plan(n){ const g=[], t=Math.floor(n/10), f=Math.floor((n%10)/5), o=n%5;
+  for(let i=0;i<t;i++) g.push({kind:10,hue:hueFor(i)});
+  if(f) g.push({kind:5,hue:hueFor(t)}); if(o) g.push({kind:1,count:o,hue:hueFor(t)});
+  return g; }
+// Tally glyphs: a ten is a disc ringed with ten pips, a five a disc with five, a one a single pip.
+function glyph(kind,hue,px){ const NS='http://www.w3.org/2000/svg', s=document.createElementNS(NS,'svg');
+  const R=kind===10?px:kind===5?px*.72:px*.38; s.setAttribute('width',R*2); s.setAttribute('height',R*2); s.setAttribute('viewBox','-50 -50 100 100');
+  const gid='g'+Math.random().toString(36).slice(2,8);
+  s.innerHTML='<defs><radialGradient id="'+gid+'" cx="34%" cy="28%" r="75%"><stop offset="0" stop-color="hsl('+hue+' 95% 86%)"/><stop offset=".45" stop-color="hsl('+hue+' 74% 62%)"/><stop offset="1" stop-color="hsl('+hue+' 58% 44%)"/></radialGradient></defs>'+
+    '<circle r="48" fill="url(#'+gid+')"/>';
+  const dots=kind===10?10:kind===5?5:0, rr=kind===10?31:24, dr=kind===10?7.5:9.5;
+  for(let i=0;i<dots;i++){ const a=-Math.PI/2+i*2*Math.PI/dots; s.innerHTML+='<circle cx="'+(rr*Math.cos(a)).toFixed(1)+'" cy="'+(rr*Math.sin(a)).toFixed(1)+'" r="'+dr+'" fill="hsl('+hue+' 52% 38%)" opacity=".55"/>'; }
+  s.setAttribute('aria-hidden','true'); return s; }
+function glyphsFor(n,px,box){ let i=0; plan(n).forEach(g=>{ const k=g.kind===1?g.count:1;
+  for(let j=0;j<k;j++){ const e=glyph(g.kind,g.hue,px); e.style.animationDelay=(i++*45)+'ms'; box.appendChild(e); } }); }
+
+/* ================= sound + touch feel ================= */
+let AC=null;
+function tone(f0,dur,vol,drop){ if(!S.sound) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume();
+  const t=AC.currentTime, o=AC.createOscillator(), g=AC.createGain(); o.type='sine';
+  o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(Math.max(40,f0*drop),t+dur*.7);
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.006); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+dur+.02); }catch(_){} }
+const popSound=s=>{ const j=.94+Math.random()*.12; tone((s===10?300:s===5?430:700)*j,s===1?.09:.14,s===1?.32:.4,.32); };
+const chime=()=>{ tone(660,.35,.12,1); setTimeout(()=>tone(990,.45,.10,1),90); };
+const fanfare=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.5,.12,1),i*110));
+const buzz=ms=>{ try{ navigator.vibrate&&navigator.vibrate(ms); }catch(_){} };
+
+/* ================= the board ================= */
+const $=id=>document.getElementById(id);
+const stage=$('stage'), strip=$('strip'), counter=$('counter');
+function fit(){ const r=stage.getBoundingClientRect(); if(!r.width) return;
+  const u=Math.max(30,Math.min(r.width/6.1,r.height/5.2,92)); document.documentElement.style.setProperty('--u',u.toFixed(1)+'px'); document.documentElement.style.setProperty('--u-base',u.toFixed(1)+'px'); }
+addEventListener('resize',fit);
+
+// One run of the ritual: pop your way up to n.
+let R=null;
+function startRitual(n,{onFirst,onDone}={}){
+  R={n:n,groups:plan(n),gi:0,count:0,left:0,first:true,onFirst:onFirst,onDone:onDone,busy:false};
+  strip.innerHTML=''; showGroup(); }
+function bubble(size,hue,i){ const b=document.createElement('button'); b.type='button'; b.className='b b'+size+' emerge';
+  b.dataset.s=size; b.style.setProperty('--h',hue); b.style.animationDelay=(i||0)*45+'ms';
+  b.setAttribute('aria-label',size===1?'Pop':'Pop the '+size);
+  b.addEventListener('animationend',e=>{ if(e.animationName==='emerge') b.classList.remove('emerge'); });
+  return b; }
+function showGroup(){ const g=R.groups[R.gi]; stage.innerHTML='';
+  const box=document.createElement('div'); box.className='grp'; box.style.setProperty('--h',g.hue);
+  if(g.kind===10){ box.appendChild(bubble(10,g.hue)); R.left=10; }
+  else { const row=document.createElement('div'); row.className='row';
+    if(g.kind===5){ row.appendChild(bubble(5,g.hue)); R.left=5; }
+    else { for(let i=0;i<g.count;i++) row.appendChild(bubble(1,g.hue,i)); R.left=g.count;
+      // a day's loose ones (1–4) get the room: Day 1 is one big, inviting bubble
+      box.style.setProperty('--u','calc(var(--u-base) * '+Math.min(2.2,5.6/(g.count+.6)).toFixed(2)+')'); }
+    box.appendChild(row); }
+  stage.appendChild(box); }
+function sparks(el,n){ const sr=stage.getBoundingClientRect(), r=el.getBoundingClientRect(), cx=r.left+r.width/2-sr.left, cy=r.top+r.height/2-sr.top, h=el.style.getPropertyValue('--h');
+  for(let i=0;i<n;i++){ const s=document.createElement('i'); s.className='spark'; const a=Math.random()*Math.PI*2, d=r.width*(.45+Math.random()*.5);
+    s.style.left=cx+'px'; s.style.top=cy+'px'; s.style.setProperty('--h',h); s.style.setProperty('--dx',(Math.cos(a)*d).toFixed(0)+'px'); s.style.setProperty('--dy',(Math.sin(a)*d).toFixed(0)+'px');
+    stage.appendChild(s); setTimeout(()=>s.remove(),600); } }
+function pop(b){ if(!R||R.busy||!b||b.classList.contains('popped')||b.classList.contains('burst')) return;
+  const size=+b.dataset.s, hue=+b.style.getPropertyValue('--h');
+  if(R.first){ R.first=false; R.onFirst&&R.onFirst(); }
+  popSound(size); buzz(size===1?8:16);
+  if(size===1){ b.classList.remove('emerge'); b.classList.add('popped'); b.setAttribute('aria-label','Popped'); sparks(b,4);
+    R.count++; R.left--; showCount();
+    if(R.left===0) settle();
+    return; }
+  sparks(b,size===10?12:8); b.classList.add('burst');
+  const r=R; setTimeout(()=>{ if(R!==r||!b.parentElement) return;   // the screen moved on mid-burst
+    if(size===10){ const box=b.parentElement; box.innerHTML='';
+      for(let k=0;k<2;k++){ const row=document.createElement('div'); row.className='row'; row.appendChild(bubble(5,hue,k)); box.appendChild(row); } }
+    else { const row=b.parentElement; const at=b; for(let k=0;k<5;k++) row.insertBefore(bubble(1,hue,k),at); at.remove(); } },150); }
+function settle(){ const r=R; r.busy=true; const g=r.groups[r.gi];
+  setTimeout(()=>{ if(R!==r) return; const box=stage.querySelector('.grp'); if(box) box.classList.add('settle'); chime();
+    const k=g.kind===1?g.count:1; for(let j=0;j<k;j++){ const e=glyph(g.kind,g.hue,22); e.style.animationDelay=(180+j*50)+'ms'; strip.appendChild(e); }
+    setTimeout(()=>{ if(R!==r) return; r.gi++; r.busy=false;
+      if(r.gi<r.groups.length) showGroup(); else { const done=r.onDone; stage.innerHTML=''; done&&done(); } },440); },330); }
+// Pop-it rules: press to pop, and drag a finger across a row to pop it in one stroke.
+let down=false;
+stage.addEventListener('pointerdown',e=>{ down=true; const b=e.target.closest('.b'); if(b) pop(b); });
+stage.addEventListener('pointermove',e=>{ if(!down) return; const el=document.elementFromPoint(e.clientX,e.clientY), b=el&&el.closest&&el.closest('.b1'); if(b) pop(b); });
+addEventListener('pointerup',()=>down=false); addEventListener('pointercancel',()=>down=false);
+stage.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('b')){ e.preventDefault(); pop(e.target); } });
+stage.addEventListener('click',e=>e.preventDefault());
+
+/* ================= Today ================= */
+const NOTES=['Counted. Go be where you are.','That’s today. The rest of it is yours.','Held. Nothing else to do here.','Another one on the shelf. Close this and go.','Done for today. Go live it.'];
+let mode='track';
+function setWhen(){ $('when').innerHTML=mode==='play'?'<b>Free play</b> · nothing counts':mode==='log'?'<b>Activity</b>':
+  '<b>'+new Date().toLocaleDateString(undefined,{weekday:'long'})+'</b> · '+new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'}); }
+function showCount(){ counter.innerHTML='<div class="num bump">'+R.count+'</div><div class="sub">of '+R.n+'</div>'; }
+function renderTrack(){ setWhen(); const n=S.days.length;
+  if(countedToday()) return showSummary(n,false);
+  strip.innerHTML='';
+  counter.innerHTML='<div class="hint">Day '+(n+1)+' is ready.<small>'+(n?'Pop your way to '+(n+1)+'.':'One bubble a day. Pop it when the day counts.')+'</small></div>';
+  startRitual(n+1,{onFirst:recordToday,onDone:()=>showSummary(S.days.length,true)}); }
+function recordToday(){ const t=today(); if(S.days.some(x=>x.d===t)) return; S.days.push({d:t,at:Date.now()}); S.days.sort((a,b)=>a.d<b.d?-1:1); save(); }
+function showSummary(n,fresh){ R=null; strip.innerHTML=''; stage.innerHTML='';
+  const sum=document.createElement('div'); sum.className='summary';
+  const gl=document.createElement('div'); gl.className='glyphs'; const px=n>=40?30:n>=20?34:40; glyphsFor(n,px,gl);
+  const note=document.createElement('div'); note.className='note';
+  const hit=n>=S.goal, exact=n===S.goal;
+  note.innerHTML=exact?'That’s '+S.goal+'. The whole thing.<small>Set a new goal in Activity whenever you’re ready, or just keep going.</small>'
+    :(NOTES[(n+new Date().getDate())%NOTES.length]+'<small>Next one tomorrow.</small>');
+  sum.append(gl,note); stage.appendChild(sum);
+  const pct=Math.min(100,n/S.goal*100);
+  counter.innerHTML='<div class="num">'+n+'</div><div class="sub">'+(n===1?'day':'days')+(hit?' · goal '+S.goal+' ✓':' of '+S.goal)+'</div><div class="bar"><i style="width:'+(fresh?Math.min(100,(n-1)/S.goal*100):pct)+'%"></i></div>';
+  if(fresh) requestAnimationFrame(()=>requestAnimationFrame(()=>{ const i=counter.querySelector('.bar i'); if(i) i.style.width=pct+'%'; }));
+  if(fresh&&exact){ fanfare(); confetti(); buzz([20,40,20]); } }
+function confetti(){ const c=document.createElement('div'); c.className='confetti';
+  for(let i=0;i<46;i++){ const d=document.createElement('i'), s=8+Math.random()*16; d.style.width=d.style.height=s+'px'; d.style.left=Math.random()*100+'vw';
+    const h=PAL[i%5]; d.style.background='radial-gradient(circle at 34% 28%,hsl('+h+' 95% 86%),hsl('+h+' 70% 58%))';
+    d.style.setProperty('--sx',(Math.random()*120-60).toFixed(0)+'px'); d.style.animationDuration=(1.8+Math.random()*1.6)+'s'; d.style.animationDelay=(Math.random()*.5)+'s'; c.appendChild(d); }
+  document.body.appendChild(c); setTimeout(()=>c.remove(),4200); }
+
+/* ================= Free play ================= */
+const playN=$('playN');
+function clampN(){ const v=Math.max(1,Math.min(100,parseInt(playN.value,10)||1)); playN.value=v; return v; }
+function renderPlay(){ setWhen(); const n=clampN(); strip.innerHTML='';
+  counter.innerHTML='<div class="hint">'+n+' to pop<small>Practice round. Nothing here is counted.</small></div>';
+  startRitual(n,{onDone:()=>{ const sum=document.createElement('div'); sum.className='summary';
+    const gl=document.createElement('div'); gl.className='glyphs'; glyphsFor(n,n>=40?30:n>=20?34:40,gl);
+    sum.append(gl); stage.appendChild(sum); strip.innerHTML='';
+    counter.innerHTML='<div class="num">'+n+'</div><div class="sub">popped · tap Pop to go again</div>'; if(n%10===0) chime(); }}); }
+$('minus').onclick=()=>{ playN.value=clampN()-1; clampN(); renderPlay(); };
+$('plus').onclick=()=>{ playN.value=clampN()+1; clampN(); renderPlay(); };
+$('playGo').onclick=renderPlay;
+playN.addEventListener('change',renderPlay);
+playN.addEventListener('keydown',e=>{ if(e.key==='Enter'){ playN.blur(); } });
+
+/* ================= Activity ================= */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderLog(){ setWhen(); const L=$('log'), n=S.days.length;
+  const days=S.days.map((x,i)=>({...x,n:i+1})).reverse();
+  const yest=new Date(); yest.setDate(yest.getDate()-1);
+  L.innerHTML=
+   '<h2>Where it stands</h2><div class="card"><div class="big"><div class="num">'+n+'</div><span>'+(n===1?'day':'days')+' of '+S.goal+'</span></div>'+
+   '<div class="bar" style="margin:12px 0 0;width:100%"><i style="width:'+Math.min(100,n/S.goal*100)+'%"></i></div>'+
+   '<div class="goal-row">Goal <input id="goalIn" type="number" inputmode="numeric" min="1" max="999" value="'+S.goal+'" aria-label="Goal in days"> days</div></div>'+
+   '<h2>Days counted</h2><div class="card">'+(n?'<ul class="days">'+days.map(x=>'<li class="'+(x.n%5===1&&x.n>1?'five':'')+'"><span class="dn" style="--h:'+hueFor(Math.floor((x.n-1)/10))+'">'+x.n+'</span><span class="dd">'+esc(fmtD(x.d))+'<small>'+(x.at?'popped '+esc(fmtT(x.at))+(dkey(new Date(x.at))!==x.d?' on '+esc(fmtD(dkey(new Date(x.at)))):''):'added later')+'</small></span><button class="x" type="button" data-d="'+x.d+'" aria-label="Remove day '+x.n+'">✕</button></li>').join('')+'</ul>'
+     :'<div class="empty">Nothing counted yet. The first bubble is waiting on the Today screen.</div>')+
+   '<div class="fine">Missed one? Count a past day.</div><div class="row-in" style="margin-top:8px"><input id="pastIn" type="date" max="'+dkey(yest)+'" aria-label="A past day"><button class="btn" type="button" id="pastGo">Count it</button></div></div>'+
+   (S.runs.length?'<h2>Past runs</h2><div class="card"><ul class="days runs">'+S.runs.slice().reverse().map(r=>'<li>'+r.count+' '+(r.count===1?'day':'days')+'<span>'+(r.from?esc(fmtD(r.from))+' – '+esc(fmtD(r.to)):'')+'</span></li>').join('')+'</ul></div>':'')+
+   '<h2>Settings</h2><div class="card"><div class="toggle">Pop sounds <button class="sw" type="button" role="switch" id="soundSw" aria-checked="'+S.sound+'" aria-label="Pop sounds"></button></div></div>'+
+   '<h2>Your data</h2><div class="card"><div class="btns"><button class="btn" type="button" id="expBtn">Export</button><button class="btn" type="button" id="impBtn">Import</button><button class="btn danger" type="button" id="resetBtn">Start over</button></div>'+
+   '<div class="fine">Everything lives on this phone only. Export now and then; phones can clear an app’s storage. Start over keeps this run in Past runs.</div>'+
+   '<input type="file" id="impFile" accept="application/json,.json" class="hidden"></div>';
+  $('goalIn').addEventListener('change',e=>{ const g=Math.max(1,Math.min(999,parseInt(e.target.value,10)||S.goal)); S.goal=g; save(); renderLog(); toast('Goal: '+g+' days'); });
+  L.querySelectorAll('.days .x').forEach(b=>b.onclick=()=>{ const d=b.dataset.d;
+    ask('Remove '+fmtD(d)+'?','That day comes off the count. The days after it move down one.','Remove',true,()=>{ S.days=S.days.filter(x=>x.d!==d); save(); renderLog(); }); });
+  $('pastGo').onclick=()=>{ const v=$('pastIn').value; if(!v) return toast('Pick a day first');
+    if(v>=today()) return toast('Today is counted with a pop on the Today screen');
+    if(S.days.some(x=>x.d===v)) return toast(fmtD(v)+' is already counted');
+    S.days.push({d:v,at:0}); S.days.sort((a,b)=>a.d<b.d?-1:1); save(); renderLog(); toast('Counted '+fmtD(v)); };
+  $('soundSw').onclick=()=>{ S.sound=!S.sound; save(); $('soundSw').setAttribute('aria-checked',S.sound); if(S.sound) popSound(1); };
+  $('expBtn').onclick=exportData; $('impBtn').onclick=()=>$('impFile').click(); $('impFile').onchange=importData;
+  $('resetBtn').onclick=()=>ask('Start over?',n?'Your '+n+' '+(n===1?'day goes':'days go')+' into Past runs, and the count goes back to zero.':'The count is already at zero.','Start over',true,()=>{
+    if(n) S.runs.push({from:S.days[0].d,to:S.days[n-1].d,count:n,goal:S.goal,ended:Date.now()}); S.days=[]; save(); renderLog(); toast('Fresh start. Day 1 is waiting.'); }); }
+function exportData(){ const blob=new Blob([JSON.stringify(Object.assign({app:'pips',exported:new Date().toISOString()},S),null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='pips-'+today()+'.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); toast('Exported'); }
+function importData(e){ const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  f.text().then(t=>{ let o; try{ o=JSON.parse(t); }catch(_){ return toast('That file isn’t a Pips export'); }
+    if(!o||!Array.isArray(o.days)) return toast('That file isn’t a Pips export');
+    const next=normalize(o); ask('Replace what’s here?','This phone has '+S.days.length+' days counted. The file has '+next.days.length+'.','Replace',true,()=>{ S=next; save(); renderLog(); toast('Imported '+next.days.length+' days'); }); }); }
+
+/* ================= chrome: menu, modal, toast, modes ================= */
+function ask(title,body,okLabel,danger,onOk){ const bg=document.createElement('div'); bg.className='modal-bg';
+  bg.innerHTML='<div class="modal" role="dialog" aria-modal="true"><h3>'+esc(title)+'</h3><p>'+esc(body)+'</p><div class="btns"><button class="btn" type="button">Cancel</button><button class="btn ok'+(danger?' danger':'')+'" type="button">'+esc(okLabel)+'</button></div></div>';
+  const close=()=>bg.remove(); bg.addEventListener('click',e=>{ if(e.target===bg) close(); });
+  const [c,ok]=bg.querySelectorAll('button'); c.onclick=close; ok.onclick=()=>{ close(); onOk(); }; document.body.appendChild(bg); ok.focus(); }
+let toastT=null;
+function toast(msg){ const old=document.querySelector('.toast'); if(old) old.remove(); clearTimeout(toastT);
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); toastT=setTimeout(()=>t.remove(),2400); }
+const MODES=[['track','Today'],['play','Free play'],['log','Activity']];
+function closeMenu(){ const m=document.querySelector('.menu'), s=document.querySelector('.scrim'); if(m) m.remove(); if(s) s.remove(); $('menuBtn').setAttribute('aria-expanded','false'); }
+$('menuBtn').onclick=()=>{ if(document.querySelector('.menu')) return closeMenu();
+  const s=document.createElement('div'); s.className='scrim'; s.onclick=closeMenu;
+  const m=document.createElement('div'); m.className='menu'; m.setAttribute('role','menu');
+  MODES.forEach(([k,l])=>{ const b=document.createElement('button'); b.type='button'; b.setAttribute('role','menuitem'); b.className=k===mode?'on':'';
+    b.innerHTML='<span class="dot"></span>'+l; b.onclick=()=>{ closeMenu(); go(k); }; m.appendChild(b); });
+  document.body.append(s,m); $('menuBtn').setAttribute('aria-expanded','true'); m.querySelector('button').focus({preventScroll:true}); };
+addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeMenu(); const mb=document.querySelector('.modal-bg'); if(mb) mb.remove(); } });
+function go(k){ mode=k; R=null;
+  $('board').classList.toggle('hidden',k==='log'); $('log').classList.toggle('hidden',k!=='log'); $('playCtl').classList.toggle('hidden',k!=='play');
+  if(k==='log'){ renderLog(); $('log').scrollTop=0; return; }
+  fit(); k==='play'?renderPlay():renderTrack(); }
+// A new day can arrive while the app sits open (or in the background): look again on return.
+let shownFor=today();
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState!=='visible') return;
+  if(today()!==shownFor){ shownFor=today(); if(mode==='track') renderTrack(); else setWhen(); } });
+go('track');
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
+</script>
+</body>
+</html>

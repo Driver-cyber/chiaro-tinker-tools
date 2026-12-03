@@ -990,6 +990,56 @@
     * *Verified:* the new suite passed 21/21. The earlier suites passed at 30,
       14, 40, 8 and 18; their row selectors were scoped to the more rows.
 
+* **[2026-12-03] Pips — the third workshop, a daily tally you pop
+  (Chad).** Lives at `src/pips/` → `/pips/` as its own PWA (manifest,
+  scoped worker, icons), the same pattern as Sandwich Tour. It is
+  **deliberately generic**: it never names what is being counted. Chad wants
+  to use it for any goal and keep the goal private.
+    * *The ritual:* day N presents N as tally groups, one at a time and
+      centered:
+      - a **10** pops into two **5**s;
+      - a 5 pops into five ones;
+      - each one pops flat into a dimple, and dragging a finger along a row
+        pops it like a real pop-it.
+      The counter climbs with every one. A finished group settles into the
+      strip at the top as a glyph: a ten is a disc ringed with ten pips, a
+      five has five, and a one is a single pip. Each decade has its own hue
+      (coral, amber, mint, sky, violet). Day 50 takes 65 pops.
+      A day's loose ones (1–4) are drawn big, so Day 1 is one inviting
+      bubble.
+    * *The day counts on the FIRST pop.* The rest is ceremony, so leaving
+      halfway never loses the day. One pop per calendar day. After that,
+      Today shows the summary and a closing line ("That's today. The rest
+      of it is yours."), with nothing else to do. That is the anti-engagement
+      close.
+    * *Hitting the goal:* reaching it exactly gets a fanfare and a single
+      rain of bubbles. Nothing else is gamified: no streak-break alarms, no
+      reminders, no badges.
+    * *Three screens behind a ⋯ menu:*
+      - **Today**;
+      - **Free play** (1–100, never recorded, for tuning the feel);
+      - **Activity**:
+        - date stamps per day, with the pop time or "added later";
+        - goal (default 50);
+        - "Missed one? Count a past day" (never twice, never today);
+        - remove a day (with a confirm);
+        - **Start over**, which keeps the run in Past runs;
+        - a sound toggle;
+        - Export / Import (Import replaces, after a confirm, and
+          normalizes the file).
+    * *Storage:* `localStorage['pips-v1']` (dates only), through one
+      load/save seam. It touches no other key. Phone-only by design; the
+      Activity screen says so and points at Export (non-negotiable 5).
+    * *Feel:* Web Audio pops, pitched by size; `navigator.vibrate` where it
+      exists (not on iOS); `prefers-reduced-motion` honored.
+    * *Verified:* 35/35 at phone size with real touch events. Covered:
+      - days 1, 5, 7 and 50 (65 pops, including the finger-drag);
+      - Free play 43;
+      - switching screens mid-pop;
+      - every Activity action;
+      - import cleanup;
+      - storage isolation.
+
 ## 💡 The Parking Lot (Future Ideas — deliberately open)
 * ~~**Intention-on-open / enough-on-close ritual**~~ — **SHIPPED in base form:**
   intention-on-open as the Opening tab (v0.3.0), enough-on-close as the
