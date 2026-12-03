@@ -1,0 +1,16 @@
+{
+  "name": "Pips",
+  "short_name": "Pips",
+  "description": "A day at a time: one bubble a day, popped like a fidget toy, grouped like tally marks.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#131117",
+  "theme_color": "#131117",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
