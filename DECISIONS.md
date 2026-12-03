@@ -990,6 +990,36 @@
     * *Verified:* the new suite passed 21/21. The earlier suites passed at 30,
       14, 40, 8 and 18; their row selectors were scoped to the more rows.
 
+* **[2026-12-03] v0.14.5 — a checked item carries forward instead of moving
+  (Chad).** The case: a follow-up was done today (check it, keep the record)
+  but isn't resolved, so it needs to be on tomorrow's list too.
+    * *The rule:* sending a **checked** item to another day (panel day chips
+      or the column's ⋯) leaves it checked where it is, and puts an
+      **unchecked copy, with a fresh id**, on the chosen day. The copy keeps
+      its rank among the three when there's an empty slot; otherwise it
+      joins "more". The day's record of what got done stays whole.
+      Unchecked items still move, as before.
+    * *Decided at click time,* from the stored state: uncheck an item first
+      and the same chip moves it.
+    * *Signals:*
+      - chips on a checked row are dashed;
+      - their tooltip reads "Carry an unchecked copy to … (this one stays
+        checked)";
+      - ⋯ says **Copy to …**;
+      - the note reads "Carried to Fri 12/4 · … · unchecked there, still
+        checked here".
+    * *No pile-ups:* if an unchecked twin (same text) is already on the
+      target day, nothing is added ("Already on …, unchecked").
+    * *Left alone:* a day-map block linked to the original stays on its
+      day; the copy is a new item with no block.
+    * *Verified:* the new carry suite passed 14/14. The older suites still
+      pass: three 21, panel 30, move 18, edges 14, plan 40, regress 8. Two
+      older expectations were updated:
+      - test-move had moved a *checked* item, so it now stages that item
+        unchecked;
+      - test-panel's "another day" Break date had become today, so it moved
+        to Dec 10.
+
 * **[2026-12-03] Pips — the third workshop, a daily tally you pop
   (Chad).** Lives at `src/pips/` → `/pips/` as its own PWA (manifest,
   scoped worker, icons), the same pattern as Sandwich Tour. It is
