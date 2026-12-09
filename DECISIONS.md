@@ -1020,6 +1020,36 @@
       - test-panel's "another day" Break date had become today, so it moved
         to Dec 10.
 
+* **[2026-12-09] v0.14.6 — the floating bell gets loud when time's up
+  (Chad). Revised: the bell's "never summons" rule, for the pop-out only.**
+    * *Why:* Chad runs the bell muted and popped out while he works. The soft
+      rung pulse in a 300px corner window got typed past, and blocks overran
+      by 25 minutes.
+    * *Why only the pop-out:* floating the bell is itself the request to be
+      told. The in-page bell keeps its quiet pulse, and nothing else in CTT
+      changes.
+    * *What it does:* on ring while popped out, a fixed full-window block
+      takes over the PiP document:
+      - "Time." beating, the block's label (or "The block is yours to
+        close."), **+5 min** / **+15 min**, and "Click anywhere to settle";
+      - the background cycles amber ↔ deep red every 1.1s, with a flashing
+        cream inner edge;
+      - under reduced motion, a slower color fade with no beat.
+    * *Settling it:*
+      - a click anywhere, Escape, Enter or Space returns the window to the
+        normal bell and clears the rung state;
+      - +5 / +15 restart the same label for that long;
+      - Reset, a new set, or typing in the Minutes box also clears it
+        (`bellClearRung` → `bellAlarmOff`).
+    * *Limits, for the record:*
+      - a page can't resize or grow the PiP window, or steal focus;
+      - the face scrolls in the small window, so the alarm hides the
+        window's scrollbar while it shows; otherwise the block stopped 15px
+        short of the right edge.
+    * *Verified:* 15/15 against a **real** Document PiP window in headless
+      Chrome, with screenshots taken from the PiP target itself. Plan 40,
+      regress 8, carry 14 and panel 30 still pass.
+
 * **[2026-12-03] Pips — the third workshop, a daily tally you pop
   (Chad).** Lives at `src/pips/` → `/pips/` as its own PWA (manifest,
   scoped worker, icons), the same pattern as Sandwich Tour. It is
