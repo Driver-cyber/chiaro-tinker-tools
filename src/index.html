@@ -504,11 +504,32 @@ table.scratch td input.sc-err{color:var(--danger);text-align:center;}
 .bell-time{font-family:Georgia,'Iowan Old Style','Palatino Linotype',serif;font-size:40px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1;}
 .bell-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
 /* the rung state: a slow breathing pulse + soft glow — eye-catching only when
-   your eyes come looking. It never flashes, beeps twice, or summons. */
+   your eyes come looking. In the page it never flashes, beeps twice, or
+   summons (the popped-out window is the exception, below). */
 @keyframes bellPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 .bell-vis.rung{animation:bellPulse 2.6s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(242,162,74,.45));}
 @media (prefers-reduced-motion: reduce){
   .bell-vis.rung{animation:none;filter:drop-shadow(0 0 18px rgba(242,162,74,.6));}
+}
+/* v0.14.6 — the FLOATING bell is the one exception (Chad's call): popping it
+   out is asking to be told, and a soft pulse in a corner gets typed past. On
+   ring, the PiP window's whole face becomes a pulsing color block until it's
+   clicked. Only the pop-out; the in-page bell keeps its quiet pulse. */
+@keyframes bellAlarmBg{0%,100%{background:#F2A24A}50%{background:#C8361F}}
+@keyframes bellAlarmBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+@keyframes bellAlarmEdge{0%,100%{box-shadow:inset 0 0 0 0 rgba(255,255,255,0)}50%{box-shadow:inset 0 0 0 10px rgba(255,240,220,.85)}}
+.bell-alarm{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  padding:18px;text-align:center;cursor:pointer;color:#1b0f08;font-family:Georgia,'Iowan Old Style','Palatino Linotype',serif;
+  animation:bellAlarmBg 1.1s ease-in-out infinite,bellAlarmEdge 1.1s ease-in-out infinite;user-select:none;-webkit-user-select:none}
+.bell-alarm .ba-word{font-size:64px;font-weight:700;line-height:1;animation:bellAlarmBeat 1.1s ease-in-out infinite}
+.bell-alarm .ba-for{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;font-weight:600;max-width:240px;line-height:1.35;opacity:.9}
+.bell-alarm .ba-ext{display:flex;gap:10px;margin-top:10px}
+.bell-alarm .ba-ext button{font:700 15px system-ui,-apple-system,'Segoe UI',sans-serif;padding:10px 16px;border-radius:999px;border:2px solid #1b0f08;background:rgba(255,248,238,.92);color:#1b0f08;cursor:pointer}
+.bell-alarm .ba-ext button:hover{background:#fff}
+.bell-alarm .ba-hint{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:12.5px;font-weight:600;opacity:.75;margin-top:4px}
+@media (prefers-reduced-motion: reduce){
+  .bell-alarm{animation:bellAlarmBg 2.4s ease-in-out infinite}
+  .bell-alarm .ba-word{animation:none}
 }
 /* popped-out face: lives in the PiP document's body (no .bell-panel.open
    ancestor there), stacked for a narrow floating window */
@@ -646,7 +667,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}   /* room so t
 <body>
 
 <div class="appbar">
-  <div class="brand"><span class="brand-lamp" aria-hidden="true"></span><span>Chiaro Tinker Tools<small>a personal tool belt &amp; studio · CTT v0.14.5</small></span></div>
+  <div class="brand"><span class="brand-lamp" aria-hidden="true"></span><span>Chiaro Tinker Tools<small>a personal tool belt &amp; studio · CTT v0.14.6</small></span></div>
   <div class="maintabs">
     <div class="maintab active" data-m="opening" onclick="switchMain('opening')">Opening</div>
     <div class="maintab" data-m="journal" onclick="switchMain('journal')">Project Journal</div>
@@ -863,7 +884,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}   /* room so t
     <div class="panel bell-panel" id="bellPanel">
       <h3 class="bell-head" onclick="bellToggle()">
         <span><span class="bell-carrot" id="bellCarrot">▸</span> 🔔 Tinker's bell</span>
-        <button class="ghost small" id="bellPopBtn" onclick="bellPopOut(event)" style="display:none;font-weight:400" title="Float the bell in a small always-on-top window">⧉ Pop out</button>
+        <button class="ghost small" id="bellPopBtn" onclick="bellPopOut(event)" style="display:none;font-weight:400" title="Float the bell in a small always-on-top window. When time’s up, the whole window pulses until you click it.">⧉ Pop out</button>
         <span class="bell-mini muted" id="bellMini"></span>
       </h3>
       <div class="bell-body">
@@ -1492,7 +1513,9 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}   /* room so t
 
 <script>
 /* =====================================================================
-   Chiaro Tinker Tools (CTT) v0.14.5 — forked from PJT 3.3.0. Single-file HTML.
+   Chiaro Tinker Tools (CTT) v0.14.6 — forked from PJT 3.3.0. Single-file HTML.
+   v0.14.6: when the bell rings while popped out, its window becomes a pulsing color block
+   ("Time.", the label, +5 / +15) until clicked; the in-page bell keeps its quiet pulse.
    v0.14.5: moving a CHECKED item carries it forward: it stays checked where it was and an
    unchecked copy lands on the chosen day (chips go dashed on checked rows; ⋯ says Copy).
    v0.14.4: the week's full-width panel shows the day's three (numbered, mirrored live with
@@ -4439,7 +4462,7 @@ function bellPaint(){ const e=bellEls(); if(!e.panel) return;
 function bellToggle(force){ const e=bellEls();
   const open=(force!=null)?force:!e.panel.classList.contains('open');
   e.panel.classList.toggle('open',open); bellVisInit(); bellPaint(); }
-function bellClearRung(){ bell.rung=false; const e=bellEls(); e.vis.classList.remove('rung'); e.word.textContent=''; }
+function bellClearRung(){ bell.rung=false; const e=bellEls(); e.vis.classList.remove('rung'); e.word.textContent=''; bellAlarmOff(); }
 function bellSet(mins,label){ bellStop(); bellClearRung();
   bell.total=Math.max(1,Math.round(mins))*60; bell.left=bell.total; bell.label=label||'';
   const e=bellEls(); e.dur.value=String(Math.round(bell.total/60)); e.start.textContent='Start';
@@ -4466,7 +4489,28 @@ function bellTick(){ if(!bell.running) return;
   if(bell.left<=0){ bellStop(); bellRing(); } }
 function bellRing(){ bell.rung=true; const e=bellEls();
   e.start.textContent='Start'; e.word.textContent='Rung. The block is yours to close.';
-  e.vis.classList.add('rung'); bellPaint(); if(!bell.muted) bellChime(); }
+  e.vis.classList.add('rung'); bellPaint(); if(!bell.muted) bellChime();
+  if(bellPip) bellAlarm(); }
+// The floating bell's alarm: its whole window turns into a pulsing color block
+// that stays until clicked. A click anywhere settles it back to the normal
+// bell; +5 / +15 start the same timer again straight from the alarm.
+function bellAlarm(){ if(!bellPip) return; const d=bellPip.document; bellAlarmOff();
+  const a=d.createElement('div'); a.className='bell-alarm'; a.id='bellAlarm'; a.setAttribute('role','alertdialog'); a.setAttribute('aria-label','Time is up');
+  const w=d.createElement('div'); w.className='ba-word'; w.textContent='Time.';
+  const f=d.createElement('div'); f.className='ba-for'; f.textContent=bell.label||'The block is yours to close.';
+  const ext=d.createElement('div'); ext.className='ba-ext';
+  [5,15].forEach(m=>{ const b=d.createElement('button'); b.type='button'; b.textContent='+'+m+' min';
+    b.addEventListener('click',ev=>{ ev.stopPropagation(); const lbl=bell.label; bellAlarmOff(); bellSet(m,lbl); bellStartPause(); });
+    ext.appendChild(b); });
+  const h=d.createElement('div'); h.className='ba-hint'; h.textContent='Click anywhere to settle';
+  a.append(w,f,ext,h);
+  a.addEventListener('click',()=>{ bellAlarmOff(); bellClearRung(); bellPaint(); });
+  d.body.appendChild(a); d.documentElement.style.overflow='hidden';   // the face scrolls in a short window: hide its bar so the block reaches every edge
+  bellPip.addEventListener('keydown',bellAlarmKey); }
+function bellAlarmKey(ev){ if(ev.target&&ev.target.tagName==='BUTTON'&&ev.key!=='Escape') return;   // Enter/Space on +5/+15 presses it
+  if(ev.key==='Escape'||ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); bellAlarmOff(); bellClearRung(); bellPaint(); } }
+function bellAlarmOff(){ if(!bellPip) return; const a=bellPip.document.getElementById('bellAlarm'); if(a){ a.remove(); bellPip.document.documentElement.style.overflow=''; }
+  bellPip.removeEventListener('keydown',bellAlarmKey); }
 let bellAC=null;
 function bellChime(){ try{
   bellAC=bellAC||new (window.AudioContext||window.webkitAudioContext)();
