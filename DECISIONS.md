@@ -1073,6 +1073,36 @@
       21, panel 30, carry 14, move 18, plan 40, regress 8, alarm 15. Mobile
       FAB check 5/5.
 
+* **[2026-12-10] v0.14.8 — the scratch sheet goes keyboard-first: + starts a
+  formula, and arrows point (Chad).**
+    * *+ or − starts a formula*, Excel-style.
+      - On commit, `+B6+B5` is stored as `=+B6+B5`; the parser already
+        accepted unary ±.
+      - Plain numbers (`+5`, `-12`, `-1,200.50`) stay numbers.
+      - Text that merely starts with a dash ("- call the bank") stays text,
+        because it doesn't parse as a formula.
+      - `scIsFormula` makes highlighting and mouse pointing treat `=`, `+`
+        and `−` alike.
+    * *Arrows point.* In a formula, with the caret right after `=`, an
+      operator, `(`, `,` or `:`, the arrow keys insert a cell ref instead of
+      leaving the cell; further presses move the pointer and replace that
+      ref. The pointed cell gets a dashed outline (`sc-pt`) and scrolls into
+      view. Typing anything ends the span.
+    * *Chad's tweak on Excel:* a new point **continues from the last cell
+      pointed at in this edit** (Excel restarts from the active cell). So
+      `+ ↑ ↑ + ↑` in B7 builds `+B5+B4`. A mouse-pointed cell counts as the
+      last one too.
+    * *Where it stays Excel:* a finished formula plus an arrow commits and
+      moves; with no formula going, the arrows move between cells as
+      before. Edges clamp, Escape abandons, and Shift and modifier keys
+      aren't hijacked. It works in the composition bar too.
+    * *Mobile:* no change needed. Its evaluator reads `=+…` formulas the
+      same way, so synced sheets agree. Phones rarely have arrow keys.
+    * *Verified:* the first scratch suite, 26/26 with real keystrokes:
+      Chad's sequence, ranges via `(` and `:`, sideways pointing, the bar,
+      mouse-then-arrow, number/text edge cases, and a reload. Plan, regress,
+      priority and alarm suites still pass.
+
 * **[2026-12-03] Pips — the third workshop, a daily tally you pop
   (Chad).** Lives at `src/pips/` → `/pips/` as its own PWA (manifest,
   scoped worker, icons), the same pattern as Sandwich Tour. It is
