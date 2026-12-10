@@ -1103,6 +1103,20 @@
       mouse-then-arrow, number/text edge cases, and a reload. Plan, regress,
       priority and alarm suites still pass.
 
+* **[2026-12-10] v0.14.9 — scratch cells: the focus ring traces the whole
+  cell (Chad).**
+    * *The cause:* each cell's input was a fixed 104px, while the table
+      stretches columns to fill the sheet. The focus outline drew a smaller
+      box inside the cell, and right-aligned numbers stopped short of the
+      cell's edge.
+    * *The fix:* inputs are `width:100%` (min 104px), and the ring is drawn
+      on the cell (`td:focus-within`, an inset 2px accent) instead of the
+      input.
+    * *Mobile:* left alone. Its table shrink-wraps fixed-width cells, so
+      there is no gap.
+    * *Verified:* the scratch suite (now 29) checks that every input fills
+      its cell and that the ring sits on the cell. Plan still 40.
+
 * **[2026-12-03] Pips — the third workshop, a daily tally you pop
   (Chad).** Lives at `src/pips/` → `/pips/` as its own PWA (manifest,
   scoped worker, icons), the same pattern as Sandwich Tour. It is
