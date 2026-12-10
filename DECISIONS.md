@@ -1050,6 +1050,29 @@
       Chrome, with screenshots taken from the PiP target itself. Plan 40,
       regress 8, carry 14 and panel 30 still pass.
 
+* **[2026-12-10] v0.14.7 — ① ② ③ priority buttons in the panel; Primes
+  leaves the ✦ fan (Chad).**
+    * *Priority:* every filled row in the week's full-width panel has three
+      small numbered circles before its day chips.
+      - On a **more** row, tapping ② makes the item priority #2.
+      - If #2 is empty, the item moves up and leaves more.
+      - If #2 is taken, the two **trade places**: the old #2 takes the
+        promoted item's spot in more, so nothing is lost or reshuffled.
+      - On **the three**, the item's own rank is lit, and the others say
+        "Swap with #…". Moving #1 to an empty #3 leaves #1 open, matching
+        the rule that more never shifts up on its own.
+      - Ids and checks travel with items, so day-map blocks stay linked.
+      - The note names what happened ("“CSL YE schedule” is #2 · “…” moved
+        to more").
+      - `setPriority(ds,i,k)` sits next to `moveItem`.
+    * *Primes:* it's a standalone native iPhone app now, so its ✦ button is
+      gone on desktop and mobile (CTT Mobile v0.13.2). The arc re-lays
+      itself for two tools. The drill's code, `db.primes` (schema
+      lockstep) and the `#primes` deep link stay, so nothing is orphaned.
+    * *Verified:* the new suite passed 18/18. The others still pass: three
+      21, panel 30, carry 14, move 18, plan 40, regress 8, alarm 15. Mobile
+      FAB check 5/5.
+
 * **[2026-12-03] Pips — the third workshop, a daily tally you pop
   (Chad).** Lives at `src/pips/` → `/pips/` as its own PWA (manifest,
   scoped worker, icons), the same pattern as Sandwich Tour. It is
