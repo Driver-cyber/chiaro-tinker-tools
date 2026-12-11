@@ -288,6 +288,16 @@ body.cream #openArt{filter:none}
 .wbm-pri button:hover{border-color:var(--accent);color:var(--accent);background:rgba(242,162,74,.10)}
 .wbm-pri button.on{background:var(--accent);border-color:var(--accent);color:#1a1310}
 .wbm-pri button.on:hover{background:transparent;color:var(--accent);text-decoration:line-through}   /* tapping the lit rank takes it back out of the three */
+.wbm-time{flex:none;font-size:11.5px;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.9}
+.wbm-tag{flex:none;display:flex;gap:3px;margin-left:4px}
+.wbm-tag button{width:22px;height:22px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:10.5px;font-weight:700;padding:0;cursor:pointer;line-height:1}
+.wbm-tag button:hover{border-color:var(--accent);color:var(--accent)}
+.wbm-tag button.on{background:color-mix(in srgb,var(--accent) 22%,transparent);border-color:color-mix(in srgb,var(--accent) 60%,transparent);color:var(--accent);cursor:default}
+.wbm-sub.has-filter{display:flex;align-items:center;gap:10px}
+.wbm-filter{display:flex;gap:4px;text-transform:none;letter-spacing:0;font-weight:600}
+.wbm-filter button{border:1px solid var(--border);background:transparent;color:var(--muted);border-radius:999px;font-size:11.5px;padding:2px 9px;cursor:pointer}
+.wbm-filter button:hover{border-color:var(--accent);color:var(--accent)}
+.wbm-filter button.on{background:rgba(242,162,74,.14);border-color:transparent;color:var(--accent)}
 .wbm-x{flex:none;border:none;background:transparent;color:var(--muted);font-size:13px;padding:2px 6px;border-radius:6px;cursor:pointer}
 .wbm-x:hover{color:var(--danger);background:rgba(240,112,95,.10)}
 .wb-more-panel .wb-add{margin-top:6px;font-size:13.5px}
@@ -676,7 +686,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}   /* room so t
 <body>
 
 <div class="appbar">
-  <div class="brand"><span class="brand-lamp" aria-hidden="true"></span><span>Chiaro Tinker Tools<small>a personal tool belt &amp; studio · CTT v0.14.10</small></span></div>
+  <div class="brand"><span class="brand-lamp" aria-hidden="true"></span><span>Chiaro Tinker Tools<small>a personal tool belt &amp; studio · CTT v0.14.11</small></span></div>
   <div class="maintabs">
     <div class="maintab active" data-m="opening" onclick="switchMain('opening')">Opening</div>
     <div class="maintab" data-m="journal" onclick="switchMain('journal')">Project Journal</div>
@@ -1399,7 +1409,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}   /* room so t
     <summary style="cursor:pointer;font-weight:600;font-size:14px">Blueprint</summary>
     <div class="sync-note" style="font-size:13px;line-height:1.7;margin-top:8px">
       A seven-day board with three slots per day — sketch the week's skeleton (Sunday works well), check things off as they land, and come back to re-ground when the day goes sideways. Today's three also show on the Time Card. It's a compass, not a task manager: three per day is the whole point.<br><br>
-      <strong>This week's focus</strong> sits above the board: three for the whole week, the frame the days sit in. Under each day, <em>▸ more</em> shows a count of everything past the three; click it and that day's three and its list open in one panel across the whole week, where long items read in full (Enter adds, ✕ removes, the ① ② ③ buttons make an item one of the day's three at that rank (swapping with whatever is there; tap an item's lit number to send it back to more), the day chips send an item to any day this week; a checked item stays checked and sends an unchecked copy, so a follow-up carries forward). Each of the three has a ⋯ to move it a day either way. Old free-form notes moved into these lists line by line; the original text is kept.<br><br>
+      <strong>This week's focus</strong> sits above the board: three for the whole week, the frame the days sit in. Under each day, <em>▸ more</em> shows a count of everything past the three; click it and that day's three and its list open in one panel across the whole week, where long items read in full (Enter adds, ✕ removes, the ① ② ③ buttons make an item one of the day's three at that rank (swapping with whatever is there; tap an item's lit number to send it back to more; W / P on the right mark work or personal, “2p - …” reads as personal, and the chips beside More filter it; a time shows when the item is on the day map), the day chips send an item to any day this week; a checked item stays checked and sends an unchecked copy, so a follow-up carries forward). Each of the three has a ⋯ to move it a day either way. Old free-form notes moved into these lists line by line; the original text is kept.<br><br>
       <strong>Day</strong> (or tap a day's name on the board) opens <strong>the day's map</strong>: an hour grid for sketching where the time goes. The day's items wait in a tray on the left: drag a card onto the hours and it becomes a half-hour block. Drag across empty hours to make a block, drag it to move, drag its top or bottom edge to stretch, double-click to rename, ✕ to remove. The <strong>Now</strong> card follows the clock (the block under the now-line, else the next one); click any block, event or card to point it there, or empty hours to hand it back. <em>▶ Start timer</em> rings the tinker's bell for the time left in that block and floats it. <em>☕ + Break</em> drops a 15-minute break into the next open quarter hour. It's a napkin, not a calendar: nothing here ever reaches Outlook.<br><br>
       <strong>Outlook, view-only:</strong> <em>Import .ics</em> (classic Outlook → File → Save Calendar) or <em>↻ Pull feed</em> (a published calendar link stored as a secret on your sync Worker; see <code>sync/SYNC-SETUP.md</code>) lays your real meetings underneath as dim shadows to plan around. That copy stays on the device that fetched it: never synced, never exported, gone with <em>Forget</em>.
     </div>
@@ -1521,7 +1531,9 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}   /* room so t
 
 <script>
 /* =====================================================================
-   Chiaro Tinker Tools (CTT) v0.14.10 — forked from PJT 3.3.0. Single-file HTML.
+   Chiaro Tinker Tools (CTT) v0.14.11 — forked from PJT 3.3.0. Single-file HTML.
+   v0.14.11: W / P (work/personal) on each panel row, "Np -" read as personal; All/Work/Personal
+   filter on the More header (the three never filter); scheduled times shown on panel rows.
    v0.14.10: tapping one of the three's lit ① ② ③ sends it back to the top of more (slot opens).
    v0.14.9: scratch cells — the focus ring traces the whole cell, and numbers align to its edge.
    v0.14.8: scratch sheet — + or − starts a formula (Excel-style), and arrow keys POINT while
@@ -3190,6 +3202,7 @@ function moveItem(ds,i,to,fromPanel){ const src=getDay(ds), it=src.win[i]; if(!i
   const dst=getDay(to); ensurePlan(dst); while(dst.win.length<3) dst.win.push({text:'',done:false});
   if(carry&&dst.win.some(w=>w&&!w.done&&(w.text||'').trim()===it.text.trim())){ flash('Already on '+shortDay(to)+', unchecked'); return; }
   const moved=carry?{id:uid(),text:it.text,done:false}:{id:it.id||uid(),text:it.text,done:false};
+  if(it.tag) moved.tag=it.tag;   // a work/personal tag travels (and carries) with the item
   if(!carry){ moved.done=!!it.done; if(i<3) src.win[i]={text:'',done:false}; else src.win.splice(i,1); }
   const gap=i<3?dst.win.slice(0,3).findIndex(w=>!w||!(w.text||'').trim()):-1;
   if(gap>=0) dst.win[gap]=moved; else { dst.win.push(moved); if(!fromPanel) wbSel=to; }   // from a column: show it land; from the panel: stay put and keep sorting
@@ -3214,6 +3227,10 @@ function unPriority(ds,i){ const d=getDay(ds); if(i>2||!d.win[i]||!(d.win[i].tex
   const it=d.win[i]; d.win[i]={text:'',done:false}; while(d.win.length<3) d.win.push({text:'',done:false});
   d.win.splice(3,0,it); save(); renderWeekBoard(); renderPlanMini();
   flash('“'+(it.text.length>28?it.text.slice(0,27)+'…':it.text)+'” is back in more · #'+(i+1)+' is open'); }
+// Work / personal. An explicit tag wins; otherwise Chad's own convention reads
+// "2p - …" (a number, then p) as personal, and everything else as work.
+const itemTag=w=>(w&&(w.tag==='w'||w.tag==='p'))?w.tag:(/^\s*\d{1,2}\s*p\s*[-–—:]/i.test((w&&w.text)||'')?'p':'w');
+let wbFilter='all';   // the panel's More filter: 'all' | 'w' | 'p' (the three are never filtered)
 function removeItem(ds,i){ const d=getDay(ds);
   if(i<3) d.win[i]={text:'',done:false}; else d.win.splice(i,1);
   save(); renderWeekBoard(); renderPlanMini(); }
@@ -3340,6 +3357,7 @@ function renderMorePanelNow(){
   const rerender=focusAdd=>{ renderWeekBoard(); renderPlanMini(); if(focusAdd){ const a=document.querySelector('#wbMorePanel .wb-add'); if(a) a.focus({preventScroll:true}); } };
   const sub=txt=>{ const h=document.createElement('div'); h.className='wbm-sub'; h.textContent=txt; box.appendChild(h); };
   const ph=['First thing','Second','Third'];
+  const placedAt={}; dmBlocks(ds,false).forEach(bk=>{ if(bk.ref&&(placedAt[bk.ref]==null||bk.s<placedAt[bk.ref])) placedAt[bk.ref]=bk.s; });   // as on the day map: its earliest block
   // The three, duplicated from the columns (same slots, mirrored live), then the more.
   const itemRow=i=>{ const three=i<3, w=(day&&day.win&&day.win[i])||{text:'',done:false}, filled=!!(w.text||'').trim();
     const row=document.createElement('div'); row.className='wbm-row'+(three?' three':'')+(filled?'':' empty');
@@ -3359,6 +3377,13 @@ function renderMorePanelNow(){
     if(three){ const n=document.createElement('span'); n.className='wbm-n'; n.textContent=i+1; row.appendChild(n); }
     row.append(ck.wrap,lw);
     if(!filled){ box.appendChild(row); return; }   // an empty slot is just a place to type
+    const at=placedAt[w.id]; if(at!=null){ const tm=document.createElement('span'); tm.className='wbm-time'; tm.textContent=fmtMin(at); tm.title='On the day map at '+fmtMin(at); row.appendChild(tm); }
+    // W / P: work or personal, mirroring ① ② ③ on the far side
+    const tg=document.createElement('span'); tg.className='wbm-tag'; const cur=itemTag(w);
+    [['w','W','Work'],['p','P','Personal']].forEach(([k,l,name])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=l;
+      b.title=cur===k?name+(w.tag?'':' (read from “Np -”, or the default)'):'Mark as '+name.toLowerCase(); b.setAttribute('aria-label',b.title);
+      if(cur===k){ b.className='on'; b.setAttribute('aria-pressed','true'); }
+      b.onclick=()=>{ if(itemTag(w)===k&&w.tag) return; planSlot(getDay(ds),i).tag=k; save(); rerender(); }; tg.appendChild(b); });
     // ① ② ③: make this one of the day's three at that rank (a swap when the slot is taken)
     const pri=document.createElement('span'); pri.className='wbm-pri';
     [0,1,2].forEach(k=>{ const b=document.createElement('button'); b.type='button'; b.textContent=k+1;
@@ -3376,15 +3401,25 @@ function renderMorePanelNow(){
     if(ds===days[6]){ const nx=shiftDay(ds,1); chip(nx,shortDay(nx)+' ›','Move to '+shortDay(nx)+' (next week)'); }
     const x=document.createElement('button'); x.type='button'; x.className='wbm-x'; x.textContent='✕'; x.title='Remove'; x.setAttribute('aria-label','Remove '+w.text);
     x.onclick=()=>removeItem(ds,i);
-    row.append(pri,chips,x); box.appendChild(row); };
+    row.append(pri,chips,tg,x); box.appendChild(row); };
   sub('The three'); [0,1,2].forEach(itemRow);
-  sub('More');
+  // More, with its filter: All / Work / Personal (counts from this day's more)
+  const mh=document.createElement('div'); mh.className='wbm-sub has-filter'; mh.append('More');
+  const nW=idx.filter(i=>itemTag(day.win[i])==='w').length, nP=idx.length-nW;
+  if(idx.length){ const f=document.createElement('span'); f.className='wbm-filter'; f.setAttribute('role','group'); f.setAttribute('aria-label','Filter more');
+    [['all','All',idx.length],['w','Work',nW],['p','Personal',nP]].forEach(([k,l,n])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=l+' '+n;
+      b.className=wbFilter===k?'on':''; b.setAttribute('aria-pressed',wbFilter===k?'true':'false'); b.onclick=()=>{ wbFilter=k; renderMorePanel(); }; f.appendChild(b); });
+    mh.appendChild(f); }
+  box.appendChild(mh);
+  const shown=wbFilter==='all'?idx:idx.filter(i=>itemTag(day.win[i])===wbFilter);
   if(!idx.length){ const e=document.createElement('div'); e.className='wbm-empty'; e.textContent='Nothing past the three yet.'; box.appendChild(e); }
-  idx.forEach(itemRow);
+  else if(!shown.length){ const e=document.createElement('div'); e.className='wbm-empty'; e.textContent='Nothing '+(wbFilter==='p'?'personal':'work')+' in more.'; box.appendChild(e); }
+  shown.forEach(itemRow);
   const add=document.createElement('input'); add.type='text'; add.className='wb-add'; add.placeholder='+ add an item to '+shortDay(ds); add.setAttribute('aria-label','Add an item');
   add.addEventListener('keydown',e=>{ if(e.key!=='Enter') return; e.preventDefault(); const v=add.value.trim(); if(!v) return;
     const dd=getDay(ds); while(dd.win.length<3) dd.win.push({text:'',done:false});
-    dd.win.push({id:uid(),text:v,done:false}); save(); rerender(true); });
+    const it={id:uid(),text:v,done:false}; if(wbFilter!=='all'&&itemTag(it)!==wbFilter) it.tag=wbFilter;   // added while filtered: it belongs where you're looking
+    dd.win.push(it); save(); rerender(true); });
   box.appendChild(add);
 }
 function updateWeekProgress(){ let done=0,total=0;

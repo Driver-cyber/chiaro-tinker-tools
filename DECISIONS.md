@@ -1129,6 +1129,31 @@
     * *Verified:* the priority suite is now 24/24. Three 21, panel 30, carry
       14, move 18, plan 40, regress 8 and scratch 29 still pass.
 
+* **[2026-12-11] v0.14.11 — work/personal tags, a More filter, and scheduled
+  times in the week panel (Chad).**
+    * *Tags:* a W / P pair on the right of each filled panel row, just
+      before ✕, mirrors ① ② ③ on the left.
+      - Stored as an optional per-item `tag:'w'|'p'`.
+      - With no tag, Chad's own convention applies: `^\d{1,2}p -` ("2p - …")
+        reads as personal, and everything else defaults to work.
+      - An explicit tap overrides the convention, so W on "4p - PTIN
+        renewal" makes it work.
+      - Tags travel with moves, carries and priority swaps.
+    * *Filter:* All · Work · Personal chips with counts sit on the **More**
+      line only. The three are never filtered or reordered.
+      - The filter lives in memory, starting at All each visit.
+      - An item added while a filter is on takes that filter's tag, so it
+        stays in view.
+    * *Times:* an item placed on the day map shows its earliest block's time
+      (as the day map's own list does) in accent, just before ① ② ③.
+    * *Schema:* `tag` is an optional item field with no default, so
+      `mergeDefaults` doesn't change. Mobile edits items in place (checked:
+      `planSlot`, no rebuilds), so the field survives sync the way `id`
+      does. It is display-only on mobile for now; mobile doesn't render it.
+    * *Verified:* the new tags suite passed 19/19 on Chad's own Friday.
+      Priority 24, three 21 (heading check adjusted for the chips), panel
+      30, carry 14, move 18, plan 40 and regress 8 still pass.
+
 * **[2026-12-03] Pips — the third workshop, a daily tally you pop
   (Chad).** Lives at `src/pips/` → `/pips/` as its own PWA (manifest,
   scoped worker, icons), the same pattern as Sandwich Tour. It is
