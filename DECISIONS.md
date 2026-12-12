@@ -1154,6 +1154,64 @@
       Priority 24, three 21 (heading check adjusted for the chips), panel
       30, carry 14, move 18, plan 40 and regress 8 still pass.
 
+* **[2026-12-12] v0.15.0 — the rooms follow how Chad actually works
+  (Chad). A deliberate pivot; nothing was deleted, only unshown.**
+    * *What use showed* (Chad's notes, after weeks of real days):
+      - **Blueprint is home.** Mornings roll yesterday forward and check
+        off what's left, the Day map fits the day into blocks, and the
+        bell keeps it honest.
+      - **Time Card fell away:** the new job doesn't want coded
+        minute-by-minute time.
+      - **Journal is a quiet keeper** of long-term notes and links.
+      - **Intentions were never used,** except as quick capture that
+        should have landed on the Blueprint.
+      - **The Closing didn't earn its place.** Hours meant nothing, the
+        shelves read as a pile of open projects rather than a comfort,
+        and "Tomorrow, at a glance" was always empty because the
+        planning happened in the morning.
+    * *Nav:* **Opening · Blueprint · Closing** first, as the daily arc.
+      Then a divider and the quieter **Journal** and **Time Card**
+      (borderless, muted). Then **▦ Scratch**, a top button that opens the
+      scratch pocket over any room. The ✦ fan keeps Scratch and Bell.
+    * *Opening:* intentions are out, and **Catch it** takes their place.
+      It's one line, and Enter puts it at the end of today's more on the
+      Blueprint. The art and the week at a glance stay. `db.intentions`
+      is kept (unshown, lockstep untouched). `renderIntentions` stays in
+      the file, uncalled, for an easy way back.
+    * *Closing,* rebuilt on the constitution's two honest ways to be done:
+      - Emerson heads it: "The reward of a thing well done is to have done
+        it." (*Essays: Second Series*, 1844).
+      - **Done today** (completed) lists today's checked Blueprint items.
+      - **Still open** (entrusted): each item can be checked off right
+        there, or sent with **Mon →** to the next workday. **Send all N to
+        …** moves the lot with one note. Moves use `moveItem`, so ids,
+        tags and ranks follow the usual rules.
+      - **<Next workday>'s three** is an entry spot that writes straight
+        to that day's Blueprint #1–3. ‹ › steps the day. "The next
+        workday" skips the weekend (Fri/Sat → Mon), because Chad works
+        M–F.
+      - The grass and "It was enough." stay.
+      - Intentions, hours given and the shelves left the room (data
+        intact).
+    * *More panel:* a **⏱ by time** chip sorts timed items first in time
+      order (untimed keep their order after them). It's a view only; the
+      stored order never changes.
+    * *Leaning in:* the Blueprint as the single place a day is planned,
+      checked and carried, with Opening and Closing as its bookends.
+      Closing now does real, wanted work (entrusting and seeding
+      tomorrow) instead of reporting.
+    * *Leaning away:* time accounting, session intentions, and
+      project-shelf counts as a closing signal. All are still in the file
+      and the data, one tab-click or one un-comment away.
+    * *Verified:* a v0.15 suite of 30/30 with real input:
+      - nav;
+      - Catch it;
+      - every Closing action, including the weekend skip and stepping
+        days;
+      - the time sort (view-only).
+      Tags 19, priority 24, three 21, panel 30, carry 14, move 18, plan 40,
+      regress 8, scratch 29, alarm 15 and edges 14 still pass.
+
 * **[2026-12-03] Pips — the third workshop, a daily tally you pop
   (Chad).** Lives at `src/pips/` → `/pips/` as its own PWA (manifest,
   scoped worker, icons), the same pattern as Sandwich Tour. It is

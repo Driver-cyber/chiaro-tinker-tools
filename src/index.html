@@ -53,6 +53,11 @@ select,input,textarea{border:1px solid var(--border);background:var(--panel);col
 .maintab{padding:8px 16px;border-radius:10px;cursor:pointer;border:1px solid var(--border);
   background:transparent;font-weight:700;font-size:14px;}
 .maintab.active{background:var(--accent);color:var(--btn-ink);border-color:var(--accent);}
+.catch-in{width:100%;font-size:15px;padding:10px 12px}
+.maintab-sep{width:1px;align-self:stretch;background:var(--border);margin:6px 4px}
+.maintab.quiet{border-color:transparent;color:var(--muted);padding-left:12px;padding-right:12px}
+.maintab.quiet:hover{border-color:var(--border);color:var(--text)}
+.maintab.quiet.active{color:var(--btn-ink);border-color:var(--accent)}
 .spacer{flex:1}
 .save-pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);}
 .save-dot{width:8px;height:8px;border-radius:50%;background:var(--success);}
@@ -424,7 +429,7 @@ body.cream #openArt{filter:none}
 /* Closing — the log-off room */
 #main-closing{position:relative;overflow:hidden;min-height:calc(100vh - 58px)}
 .close-room{max-width:680px;margin:0 auto;padding:34px 20px 22vh;position:relative;z-index:2}
-.close-title{font-family:Georgia,'Iowan Old Style','Palatino Linotype',serif;font-size:clamp(24px,3.4vw,32px);text-align:center;letter-spacing:-.01em}
+.close-title{font-family:Georgia,'Iowan Old Style','Palatino Linotype',serif;font-size:clamp(22px,3vw,29px);text-align:center;letter-spacing:-.01em;max-width:24ch;margin:0 auto;line-height:1.3}
 .close-sub{font-family:Georgia,'Iowan Old Style',serif;font-style:italic;text-align:center;color:var(--muted);margin:8px auto 24px;max-width:44ch;line-height:1.6;font-size:14.5px}
 .close-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:20px 22px;box-shadow:0 6px 30px rgba(0,0,0,.25)}
 body.cream .close-card{box-shadow:0 6px 24px rgba(0,0,0,.08)}
@@ -437,6 +442,16 @@ body.cream .close-card{box-shadow:0 6px 24px rgba(0,0,0,.08)}
 .close-row .txt{flex:1;min-width:0;overflow-wrap:anywhere}
 .close-row.met .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(242,162,74,.5)}
 .entrust{flex:0 0 auto;font-size:11px;font-style:italic;color:var(--muted)}
+.close-row .ck-wrap{align-self:center}
+.close-row .close-time{flex:none;font-size:11.5px;color:var(--accent);font-variant-numeric:tabular-nums}
+.close-carry{flex:none;font-size:12px;padding:3px 10px;border-radius:999px}
+.close-sec h4 .close-act{font-size:11.5px;text-transform:none;letter-spacing:0;padding:3px 11px;border-radius:999px;font-weight:600}
+.close-note{font-size:13px;color:var(--muted);font-style:italic;padding:2px 2px 8px;font-family:Georgia,'Iowan Old Style',serif}
+.close-day{display:inline-flex;align-items:center;gap:4px;text-transform:none;letter-spacing:0;color:var(--text);font-weight:600}
+.close-day button{padding:0 7px;line-height:20px;font-size:13px;border-radius:7px}
+.close-three{display:flex;align-items:center;gap:10px;padding:4px 2px}
+.close-three .wbm-n{flex:none}
+.close-three input{flex:1;font-size:14px;padding:7px 10px}
 .close-line{font-size:13.5px;line-height:1.6}
 .grove{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
 .grove-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:999px;padding:4px 11px 4px 7px;font-size:12px;background:var(--bg)}
@@ -686,13 +701,16 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}   /* room so t
 <body>
 
 <div class="appbar">
-  <div class="brand"><span class="brand-lamp" aria-hidden="true"></span><span>Chiaro Tinker Tools<small>a personal tool belt &amp; studio · CTT v0.14.11</small></span></div>
+  <div class="brand"><span class="brand-lamp" aria-hidden="true"></span><span>Chiaro Tinker Tools<small>a personal tool belt &amp; studio · CTT v0.15.0</small></span></div>
   <div class="maintabs">
+    <!-- v0.15.0: the daily arc first (where Chad lives), then the quieter rooms, then the scratch pocket -->
     <div class="maintab active" data-m="opening" onclick="switchMain('opening')">Opening</div>
-    <div class="maintab" data-m="journal" onclick="switchMain('journal')">Project Journal</div>
-    <div class="maintab" data-m="timecard" onclick="switchMain('timecard')">Time Card</div>
     <div class="maintab" data-m="blueprint" onclick="switchMain('blueprint')">Blueprint</div>
     <div class="maintab" data-m="closing" onclick="switchMain('closing')">Closing</div>
+    <span class="maintab-sep" aria-hidden="true"></span>
+    <div class="maintab quiet" data-m="journal" onclick="switchMain('journal')">Journal</div>
+    <div class="maintab quiet" data-m="timecard" onclick="switchMain('timecard')">Time Card</div>
+    <div class="maintab quiet pocket" onclick="scratchToggle(true)" title="The scratch sheet — opens over any room">▦ Scratch</div>
   </div>
   <div class="spacer"></div>
     <div class="save-pill"><span class="save-dot" id="saveDot"></span><span id="saveStatus">Saved</span></div>
@@ -766,9 +784,9 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}   /* room so t
     </div>
     <div class="open-side">
       <div class="panel">
-        <h3><span>Today's intentions</span><span class="muted" id="intProgress"></span></h3>
-        <div class="body" id="intentionRows"></div>
-        <div class="hint">No more than three — the big rocks, not the pebbles. Name what the session is for and the hours you mean to give it (from → to, e.g. 1100 → 1230). When it's met, that was enough.</div>
+        <h3><span>Catch it</span><span class="muted" id="catchNote"></span></h3>
+        <div class="body"><input type="text" id="catchIn" class="catch-in" placeholder="Something on your mind? Enter puts it on today’s Blueprint." aria-label="Catch something for today’s Blueprint"></div>
+        <div class="hint">For the thing you want to remember, not plan. It lands in today’s <em>more</em> on the Blueprint, where the day lives.</div>
       </div>
       <div class="panel">
         <h3><span>The week, at a glance</span><button class="ghost small" onclick="switchMain('blueprint')">Open Blueprint →</button></h3>
@@ -1132,8 +1150,8 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}   /* room so t
 <!-- ============================= CLOSING ============================= -->
 <div class="main-pane" id="main-closing">
   <div class="close-room">
-    <div class="close-title">The day is held.</div>
-    <div class="close-sub" id="closePrompt">Everything below keeps until you return. Take the lamp — go be with them.</div>
+    <div class="close-title">The reward of a thing well done is to have done it.</div>
+    <div class="close-sub" id="closePrompt" style="max-width:60ch">— Ralph Waldo Emerson, <em>Essays: Second Series</em> (1844)</div>
     <div class="close-card" id="closeLedger"></div>
     <div class="close-enough">
       <div id="enoughWrap"></div>
@@ -1355,7 +1373,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}   /* room so t
   <details class="sync-row" open>
     <summary style="cursor:pointer;font-weight:600;font-size:14px">About this app</summary>
     <div class="sync-note" style="font-size:13px;line-height:1.7;margin-top:8px">
-      CTT is one file, one room per tab: <strong>Opening</strong> (the threshold — the line draws in, you name up to three intentions for the session with time boxes), <strong>Project Journal</strong> (projects, steps, budgets, scratchpads), <strong>Time Card</strong> (log your day and roll hours into project steps), <strong>Blueprint</strong> (the week's skeleton — up to three priorities per day, the week's three focuses on top, a collapsed <em>more</em> checklist under each day for whatever shouldn't crowd the three, and a Day view that maps a single day's hours under your Outlook meetings), and <strong>Closing</strong> (the log-off room — a read-only ledger of the held day over a night field, and an optional "It was enough." check on the way out). Intentions and Blueprint are deliberately separate: the board holds the week's reminders, Opening names today's big rocks.<br><br>
+      CTT is one file, one room per tab: <strong>Opening</strong> (the threshold — the line draws in, the week at a glance, and <em>Catch it</em>: one line straight onto today's Blueprint), <strong>Blueprint</strong> (the week's skeleton — up to three priorities per day, the week's three focuses on top, a collapsed <em>more</em> checklist under each day for whatever shouldn't crowd the three, and a Day view that maps a single day's hours under your Outlook meetings), and <strong>Closing</strong> (the log-off room over a night field: what got done today, what's still open — check it off or send it on to the next workday — the next workday's three, and an optional "It was enough." check on the way out). The quieter rooms sit after them: <strong>Journal</strong> (projects, steps, notes and links to come back to) and <strong>Time Card</strong> (the old minute-by-minute log), plus <strong>▦ Scratch</strong>, which opens the scratch sheet over any room.<br><br>
       Everything saves automatically — the dot in the top-right reads <strong>Saved</strong> after each change. Nothing leaves your machine unless you turn on cloud sync. Because it's a single file, it's portable and hard to break: if a build ever misbehaves, an earlier version still opens your data.
     </div>
   </details>
@@ -1531,7 +1549,11 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}   /* room so t
 
 <script>
 /* =====================================================================
-   Chiaro Tinker Tools (CTT) v0.14.11 — forked from PJT 3.3.0. Single-file HTML.
+   Chiaro Tinker Tools (CTT) v0.15.0 — forked from PJT 3.3.0. Single-file HTML.
+   v0.15.0: the rooms follow how Chad works. Nav: Opening · Blueprint · Closing, then the quieter
+   Journal · Time Card, and ▦ Scratch as a button. Opening: intentions out, "Catch it" in (one
+   line onto today's Blueprint). Closing: Emerson; done today / still open (check off or send
+   to the next workday) / the next workday's three. More: "⏱ by time" sort.
    v0.14.11: W / P (work/personal) on each panel row, "Np -" read as personal; All/Work/Personal
    filter on the More header (the three never filter); scheduled times shown on panel rows.
    v0.14.10: tapping one of the three's lit ① ② ③ sends it back to the top of more (slot opens).
@@ -3230,6 +3252,7 @@ function unPriority(ds,i){ const d=getDay(ds); if(i>2||!d.win[i]||!(d.win[i].tex
 // Work / personal. An explicit tag wins; otherwise Chad's own convention reads
 // "2p - …" (a number, then p) as personal, and everything else as work.
 const itemTag=w=>(w&&(w.tag==='w'||w.tag==='p'))?w.tag:(/^\s*\d{1,2}\s*p\s*[-–—:]/i.test((w&&w.text)||'')?'p':'w');
+let wbSortTime=false;   // the panel's More: show timed items first, in time order (display only)
 let wbFilter='all';   // the panel's More filter: 'all' | 'w' | 'p' (the three are never filtered)
 function removeItem(ds,i){ const d=getDay(ds);
   if(i<3) d.win[i]={text:'',done:false}; else d.win.splice(i,1);
@@ -3409,9 +3432,14 @@ function renderMorePanelNow(){
   if(idx.length){ const f=document.createElement('span'); f.className='wbm-filter'; f.setAttribute('role','group'); f.setAttribute('aria-label','Filter more');
     [['all','All',idx.length],['w','Work',nW],['p','Personal',nP]].forEach(([k,l,n])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=l+' '+n;
       b.className=wbFilter===k?'on':''; b.setAttribute('aria-pressed',wbFilter===k?'true':'false'); b.onclick=()=>{ wbFilter=k; renderMorePanel(); }; f.appendChild(b); });
-    mh.appendChild(f); }
+    mh.appendChild(f);
+    const st=document.createElement('span'); st.className='wbm-filter';
+    const sb=document.createElement('button'); sb.type='button'; sb.textContent='⏱ by time'; sb.className=wbSortTime?'on':''; sb.setAttribute('aria-pressed',wbSortTime?'true':'false');
+    sb.title=wbSortTime?'Back to your order':'Show scheduled items first, in time order'; sb.onclick=()=>{ wbSortTime=!wbSortTime; renderMorePanel(); };
+    st.appendChild(sb); mh.appendChild(st); }
   box.appendChild(mh);
-  const shown=wbFilter==='all'?idx:idx.filter(i=>itemTag(day.win[i])===wbFilter);
+  let shown=wbFilter==='all'?idx:idx.filter(i=>itemTag(day.win[i])===wbFilter);
+  if(wbSortTime){ const at=i=>{ const v=placedAt[day.win[i].id]; return v==null?Infinity:v; }; shown=shown.slice().sort((a,b)=>at(a)-at(b)); }   // stable: untimed keep their order, after the timed
   if(!idx.length){ const e=document.createElement('div'); e.className='wbm-empty'; e.textContent='Nothing past the three yet.'; box.appendChild(e); }
   else if(!shown.length){ const e=document.createElement('div'); e.className='wbm-empty'; e.textContent='Nothing '+(wbFilter==='p'?'personal':'work')+' in more.'; box.appendChild(e); }
   shown.forEach(itemRow);
@@ -4127,8 +4155,15 @@ function renderOpening(){
   const el=document.getElementById('openPrompt');
   el.textContent=pool[Math.floor(Math.random()*pool.length)];
   el.classList.remove('show');
-  renderIntentions(); renderGlance(); startOpenDraw();
+  renderCatch(); renderGlance(); startOpenDraw();   // v0.15.0: intentions retired from the room (db.intentions kept, unshown)
 }
+// Catch it: one line, straight onto today's Blueprint (today's more), so a
+// quick thought lands where the day is actually planned.
+function renderCatch(){ const inp=document.getElementById('catchIn'); if(!inp||inp.dataset.wired) return; inp.dataset.wired='1';
+  inp.addEventListener('keydown',e=>{ if(e.key!=='Enter') return; e.preventDefault(); const v=inp.value.trim(); if(!v) return;
+    const d=getDay(todayStr()); ensurePlan(d); while(d.win.length<3) d.win.push({text:'',done:false});
+    d.win.push({id:uid(),text:v,done:false}); save(); inp.value=''; renderGlance();
+    const n=document.getElementById('catchNote'); n.textContent='Caught · on today’s Blueprint'; clearTimeout(n._t); n._t=setTimeout(()=>n.textContent='',2600); }); }
 function renderIntentions(){
   const date=todayStr(); const list=document.getElementById('intentionRows'); list.innerHTML='';
   const arr=db.intentions[date]||[];
@@ -4211,9 +4246,9 @@ function renderPlanMini(){
 }
 
 /* ---- Closing — the log-off room ----
-   The mirror at the door: a read-only ledger proving the day is held —
-   intentions met or entrusted, hours given, every shelf with its count,
-   tomorrow already bounded. It asks for nothing; it only shows. The field
+   (v0.15.0: see renderClosing below — done / still open / the next
+   workday's three, under Emerson. Before, it was a read-only ledger of
+   intentions, hours and shelves.) The field
    below is garden-app's calm screen re-materialized in chiaroscuro: a
    night meadow, each blade tipped in lamplight. */
 let nightBuilt=false;
@@ -4233,16 +4268,27 @@ function closeSec(title, extra){ const d=document.createElement('div'); d.classN
   if(extra){ const e=document.createElement('span'); e.className='muted'; e.textContent=extra; h.appendChild(e); }
   d.appendChild(h); return d; }
 function scratchLineCount(p){ return p.sections.reduce((a,s)=>a+(s.scratch||'').split('\n').filter(l=>l.trim()).length,0); }
+/* v0.15.0 — the Closing, rebuilt around the two honest ways to be done:
+   COMPLETED (what got checked off today, the reward of having done it) and
+   ENTRUSTED (what's still open, checked off now or sent on to the next
+   workday). Then the next workday's three, set while there's still a
+   thought to spare, so the morning starts from a plan. Intentions, hours
+   and the shelves left the room (their data stays). */
+let closeTarget=null;   // the day "tomorrow" means here: the next workday unless stepped
+function nextWorkday(ds){ let d=shiftDay(ds,1); for(let k=0;k<7;k++){ const w=new Date(d+'T12:00').getDay(); if(w>0&&w<6) return d; d=shiftDay(d,1); } return shiftDay(ds,1); }
+function closeCarryAll(){ const today=todayStr(), d=db.timecard.days[today]; if(!d||!d.win) return;
+  const open=[]; d.win.forEach((w,i)=>{ if(w&&(w.text||'').trim()&&!w.done) open.push(i); });
+  if(!open.length) return; const to=closeTarget, f0=flash; flash=()=>{};   // one note for the lot, not one per item
+  try{ open.slice().reverse().forEach(i=>moveItem(today,i,to,true)); } finally { flash=f0; }
+  flash('Sent '+open.length+' to '+shortDay(to)+' · they’ll be waiting'); renderClosing(); }
 function renderClosing(){
   buildNightField();
-  const pool=(db.prompts&&db.prompts.close&&db.prompts.close.length)?db.prompts.close:['The bench will hold it.'];
-  document.getElementById('closePrompt').textContent=pool[Math.floor(Math.random()*pool.length)];
   const el=document.getElementById('closeLedger'); el.innerHTML='';
   const today=todayStr();
+  if(!closeTarget||closeTarget<=today) closeTarget=nextWorkday(today);
+  const to=closeTarget, toName=new Date(to+'T12:00').toLocaleDateString(undefined,{weekday:'long'});
 
-  // "It was enough." — the enough-on-close mirror in its smallest honest form.
-  // Optional, daily by date key, no history ever surfaced: a streak is
-  // impossible by construction.
+  // "It was enough." — unchanged: optional, daily by date key, no history surfaced.
   const ew=document.getElementById('enoughWrap'); ew.innerHTML='';
   const enough=!!(db.closing[today]&&db.closing[today].enough);
   ew.parentElement.classList.toggle('done',enough);
@@ -4250,56 +4296,62 @@ function renderClosing(){
     ew.parentElement.classList.toggle('done',dn); save(); });
   ew.appendChild(eck.wrap);
 
-  // Intentions — met or entrusted; "failed" is not a word this room knows.
-  const ints=(db.intentions[today]||[]).filter(x=>x&&(x.text||'').trim());
-  const met=ints.filter(x=>x.done).length;
-  const sec1=closeSec("Today's intentions", ints.length?(met+' / '+ints.length+' met'):'');
-  if(!ints.length){ const m=document.createElement('div'); m.className='muted'; m.style.padding='4px 2px';
-    m.textContent='None named today — that is allowed.'; sec1.appendChild(m); }
-  ints.forEach(it=>{ const r=document.createElement('div'); r.className='close-row'+(it.done?' met':'');
-    const mk=document.createElement('span'); mk.className='close-mark'; mk.textContent=it.done?'✓':'◦';
-    const tx=document.createElement('span'); tx.className='txt'; tx.textContent=it.text;
-    r.append(mk,tx);
-    if(!it.done){ const e=document.createElement('span'); e.className='entrust'; e.textContent='entrusted — waiting on the shelf'; r.appendChild(e); }
-    sec1.appendChild(r); });
-  el.appendChild(sec1);
+  const day=db.timecard.days[today], win=(day&&day.win)||[];
+  const placedAt={}; dmBlocks(today,false).forEach(bk=>{ if(bk.ref&&(placedAt[bk.ref]==null||bk.s<placedAt[bk.ref])) placedAt[bk.ref]=bk.s; });
+  const items=win.map((w,i)=>({w,i})).filter(x=>x.w&&(x.w.text||'').trim());
+  const done=items.filter(x=>x.w.done), open=items.filter(x=>!x.w.done);
 
-  // Hours given — a statement, never a comparison.
-  const day=db.timecard.days[today]; const mins=day?catGrand(dayTotals(day).t):0;
-  const sec2=closeSec('Hours given');
-  const hl=document.createElement('div'); hl.className='close-line';
-  hl.textContent=mins?('You gave '+fmtH(mins)+' hours today.'):'No hours on the card today — it does not mind.';
-  sec2.appendChild(hl); el.appendChild(sec2);
+  // Completed
+  const s1=closeSec('Done today', done.length?String(done.length):'');
+  if(!done.length){ const m=document.createElement('div'); m.className='close-note'; m.textContent='Nothing checked off on the Blueprint today. Some days are like that; showing up counts.'; s1.appendChild(m); }
+  done.forEach(({w})=>{ const r=document.createElement('div'); r.className='close-row met';
+    const mk=document.createElement('span'); mk.className='close-mark'; mk.textContent='✓';
+    const tx=document.createElement('span'); tx.className='txt'; tx.textContent=w.text; r.append(mk,tx); s1.appendChild(r); });
+  el.appendChild(s1);
 
-  // The shelves — der Hain's gift: every project a small lamp, visibly held.
-  const projs=db.journal.projects.filter(p=>!p.archived);
-  const counts=projs.map(p=>({p,n:scratchLineCount(p)}));
-  const totalLines=counts.reduce((a,c)=>a+c.n,0); const shelves=counts.filter(c=>c.n>0).length;
-  const sec3=closeSec('The shelves', totalLines?(totalLines+' line'+(totalLines===1?'':'s')+' held on '+shelves+' shel'+(shelves===1?'f':'ves')):'');
-  if(!projs.length){ const m=document.createElement('div'); m.className='muted'; m.style.padding='4px 2px';
-    m.textContent='No projects yet — the bench is bare, and that is fine.'; sec3.appendChild(m); }
-  else{ const g=document.createElement('div'); g.className='grove';
-    counts.forEach(c=>{ const chip=document.createElement('span'); chip.className='grove-chip';
-      const lamp=document.createElement('span'); lamp.className='grove-lamp';
-      const nm=document.createElement('span'); nm.textContent=c.p.name;
-      chip.append(lamp,nm);
-      if(c.n){ const ct=document.createElement('span'); ct.className='cnt'; ct.textContent=c.n; chip.appendChild(ct); }
-      g.appendChild(chip); });
-    sec3.appendChild(g);
-    if(!totalLines){ const m=document.createElement('div'); m.className='muted'; m.style.padding='8px 2px 0';
-      m.textContent='Clean bench — nothing waiting on the shelves.'; sec3.appendChild(m); } }
-  el.appendChild(sec3);
+  // Entrusted
+  const s2=closeSec('Still open', '');
+  if(open.length){ const h=s2.querySelector('h4'); const b=document.createElement('button'); b.type='button'; b.className='ghost small close-act';
+    b.textContent='Send all '+open.length+' to '+shortDay(to)+' →'; b.onclick=closeCarryAll; h.appendChild(b); }
+  if(!open.length){ const m=document.createElement('div'); m.className='close-note'; m.textContent=items.length?'Nothing left open. Clean bench.':'Nothing on today’s Blueprint.'; s2.appendChild(m); }
+  else { const m=document.createElement('div'); m.className='close-note'; m.textContent='Check it off, or send it on to '+toName+'. Either way it stops riding home with you.'; s2.appendChild(m); }
+  open.forEach(({w,i})=>{ const r=document.createElement('div'); r.className='close-row';
+    const tx=document.createElement('span'); tx.className='txt'; tx.textContent=w.text;
+    const ck=makeCheck(false, tx, dn=>{ planSlot(getDay(today),i).done=dn; save(); setTimeout(renderClosing,700); });
+    r.append(ck.wrap,tx);
+    if(placedAt[w.id]!=null){ const t=document.createElement('span'); t.className='close-time'; t.textContent=fmtMin(placedAt[w.id]); r.appendChild(t); }
+    const c=document.createElement('button'); c.type='button'; c.className='ghost small close-carry'; c.textContent=shortDay(to).split(' ')[0]+' →';
+    c.title='Send it to '+shortDay(to); c.onclick=()=>{ moveItem(today,i,to,true); renderClosing(); };
+    r.appendChild(c); s2.appendChild(r); });
+  el.appendChild(s2);
 
-  // Tomorrow, at a glance — bounded before you leave.
-  const [ty,tmo,td]=today.split('-').map(Number); const tmS=iso(new Date(ty,tmo-1,td+1));
-  const tDay=db.timecard.days[tmS]; const tItems=((tDay&&tDay.win)||[]).filter(w=>w&&(w.text||'').trim());
-  const sec4=closeSec('Tomorrow, at a glance', dowName(tmS));
-  if(!tItems.length){ const m=document.createElement('div'); m.className='muted'; m.style.padding='4px 2px';
-    m.textContent='Unsketched — the Blueprint will hold it when you are ready.'; sec4.appendChild(m); }
-  tItems.forEach(w=>{ const r=document.createElement('div'); r.className='close-row'+(w.done?' met':'');
-    const mk=document.createElement('span'); mk.className='close-mark'; mk.textContent=w.done?'✓':'·';
-    const tx=document.createElement('span'); tx.className='txt'; tx.textContent=w.text; r.append(mk,tx); sec4.appendChild(r); });
-  el.appendChild(sec4);
+  // The next workday's three
+  const s3=closeSec('', '');
+  const h3=s3.querySelector('h4'); h3.innerHTML='';
+  const lab=document.createElement('span'); lab.textContent=toName+'’s three';
+  const nav=document.createElement('span'); nav.className='close-day';
+  const prev=document.createElement('button'); prev.type='button'; prev.className='ghost small'; prev.textContent='‹'; prev.title='A day earlier';
+  prev.disabled=shiftDay(to,-1)<=today; prev.onclick=()=>{ closeTarget=shiftDay(to,-1); renderClosing(); };
+  const dl=document.createElement('span'); dl.textContent=shortDay(to);
+  const next=document.createElement('button'); next.type='button'; next.className='ghost small'; next.textContent='›'; next.title='A day later';
+  next.onclick=()=>{ closeTarget=shiftDay(to,1); renderClosing(); };
+  nav.append(prev,dl,next); h3.append(lab,nav);
+  const tDay=db.timecard.days[to]; const tWin=(tDay&&tDay.win)||[];
+  const ph=['First thing','Then','One more, if it earns it'];
+  for(let k=0;k<3;k++){ const w=tWin[k]||{text:'',done:false};
+    const r=document.createElement('div'); r.className='close-three';
+    const n=document.createElement('span'); n.className='wbm-n'; n.textContent=k+1;
+    const inp=document.createElement('input'); inp.type='text'; inp.value=w.text||''; inp.placeholder=ph[k]; inp.setAttribute('aria-label',toName+' priority '+(k+1));
+    let tt=null; const commit=()=>{ clearTimeout(tt); const dd=getDay(to); const sl=planSlot(dd,k); if(sl.text===inp.value) return;
+      sl.text=inp.value; if(inp.value.trim()&&!sl.id) sl.id=uid(); save(); };
+    inp.addEventListener('input',()=>{ clearTimeout(tt); tt=setTimeout(commit,600); });
+    inp.addEventListener('change',commit);
+    inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); commit(); const nx=r.nextElementSibling&&r.nextElementSibling.querySelector('input'); if(nx) nx.focus(); } });
+    r.append(n,inp); s3.appendChild(r); }
+  const more=tWin.slice(3).filter(w=>w&&(w.text||'').trim()).length;
+  const m3=document.createElement('div'); m3.className='close-note'; m3.style.paddingTop='8px';
+  m3.textContent=(more?more+' more already waiting there. ':'')+'They’ll be on the Blueprint when you open it.'; s3.appendChild(m3);
+  el.appendChild(s3);
 }
 
 /* ---- chrome: tabs, dark, modals ---- */
