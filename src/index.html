@@ -452,6 +452,12 @@ body.cream .close-card{box-shadow:0 6px 24px rgba(0,0,0,.08)}
 .close-three{display:flex;align-items:center;gap:10px;padding:4px 2px}
 .close-three .wbm-n{flex:none}
 .close-three input{flex:1;font-size:14px;padding:7px 10px}
+.close-tog{background:none;border:none;padding:0;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;display:inline-flex;align-items:baseline;gap:4px}
+.close-tog .n{color:var(--text);font-weight:700}
+.close-tog .chev{color:var(--accent)}
+.close-sum{display:block;width:100%;text-align:left;background:none;border:none;padding:2px 2px 4px;font-size:13.5px;font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.close-sum.met{color:var(--muted);text-decoration:none}
+.close-sum:hover{color:var(--text)}
 .close-line{font-size:13.5px;line-height:1.6}
 .grove{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
 .grove-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:999px;padding:4px 11px 4px 7px;font-size:12px;background:var(--bg)}
@@ -701,7 +707,7 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}   /* room so t
 <body>
 
 <div class="appbar">
-  <div class="brand"><span class="brand-lamp" aria-hidden="true"></span><span>Chiaro Tinker Tools<small>a personal tool belt &amp; studio · CTT v0.15.0</small></span></div>
+  <div class="brand"><span class="brand-lamp" aria-hidden="true"></span><span>Chiaro Tinker Tools<small>a personal tool belt &amp; studio · CTT v0.15.1</small></span></div>
   <div class="maintabs">
     <!-- v0.15.0: the daily arc first (where Chad lives), then the quieter rooms, then the scratch pocket -->
     <div class="maintab active" data-m="opening" onclick="switchMain('opening')">Opening</div>
@@ -1549,7 +1555,9 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}   /* room so t
 
 <script>
 /* =====================================================================
-   Chiaro Tinker Tools (CTT) v0.15.0 — forked from PJT 3.3.0. Single-file HTML.
+   Chiaro Tinker Tools (CTT) v0.15.1 — forked from PJT 3.3.0. Single-file HTML.
+   v0.15.1: the Closing folds — Done today and Still open start as one line each (Send all
+   stays in reach), so the next workday's three and "It was enough." sit on one screen.
    v0.15.0: the rooms follow how Chad works. Nav: Opening · Blueprint · Closing, then the quieter
    Journal · Time Card, and ▦ Scratch as a button. Opening: intentions out, "Catch it" in (one
    line onto today's Blueprint). Closing: Emerson; done today / still open (check off or send
@@ -4274,8 +4282,16 @@ function scratchLineCount(p){ return p.sections.reduce((a,s)=>a+(s.scratch||'').
    workday). Then the next workday's three, set while there's still a
    thought to spare, so the morning starts from a plan. Intentions, hours
    and the shelves left the room (their data stays). */
-let closeTarget=null;   // the day "tomorrow" means here: the next workday unless stepped
+let closeTarget=null;
+let closeDoneShown=false, closeOpenShown=false;   // both lists start folded: the Closing should fit on one screen when you're running late   // the day "tomorrow" means here: the next workday unless stepped
 function nextWorkday(ds){ let d=shiftDay(ds,1); for(let k=0;k<7;k++){ const w=new Date(d+'T12:00').getDay(); if(w>0&&w<6) return d; d=shiftDay(d,1); } return shiftDay(ds,1); }
+// A fold on a Closing section: its title becomes the toggle (with the count),
+// and a folded section shows one quiet line instead of its list.
+function closeFold(sec,n,shown,toggle){ const h=sec.querySelector('h4'), t=h.firstChild;
+  const b=document.createElement('button'); b.type='button'; b.className='close-tog'; b.setAttribute('aria-expanded',shown?'true':'false');
+  b.innerHTML=escapeHtml(t.textContent)+' <span class="n">· '+n+'</span> <span class="chev">'+(shown?'▾':'▸')+'</span>';
+  b.title=shown?'Fold it away':'Show the list'; b.onclick=toggle; h.replaceChild(b,t); }
+function closeSummary(text,met,onOpen){ const d=document.createElement('button'); d.type='button'; d.className='close-sum'+(met?' met':''); d.textContent=text; d.title='Show the list'; d.onclick=onOpen; return d; }
 function closeCarryAll(){ const today=todayStr(), d=db.timecard.days[today]; if(!d||!d.win) return;
   const open=[]; d.win.forEach((w,i)=>{ if(w&&(w.text||'').trim()&&!w.done) open.push(i); });
   if(!open.length) return; const to=closeTarget, f0=flash; flash=()=>{};   // one note for the lot, not one per item
@@ -4302,20 +4318,24 @@ function renderClosing(){
   const done=items.filter(x=>x.w.done), open=items.filter(x=>!x.w.done);
 
   // Completed
-  const s1=closeSec('Done today', done.length?String(done.length):'');
+  const s1=closeSec('Done today', '');
+  if(done.length) closeFold(s1,done.length,closeDoneShown,()=>{ closeDoneShown=!closeDoneShown; renderClosing(); });
   if(!done.length){ const m=document.createElement('div'); m.className='close-note'; m.textContent='Nothing checked off on the Blueprint today. Some days are like that; showing up counts.'; s1.appendChild(m); }
-  done.forEach(({w})=>{ const r=document.createElement('div'); r.className='close-row met';
+  else if(!closeDoneShown){ s1.appendChild(closeSummary('✓ '+done.map(x=>x.w.text).join(' · '),true,()=>{ closeDoneShown=true; renderClosing(); })); }
+  else done.forEach(({w})=>{ const r=document.createElement('div'); r.className='close-row met';
     const mk=document.createElement('span'); mk.className='close-mark'; mk.textContent='✓';
     const tx=document.createElement('span'); tx.className='txt'; tx.textContent=w.text; r.append(mk,tx); s1.appendChild(r); });
   el.appendChild(s1);
 
   // Entrusted
   const s2=closeSec('Still open', '');
-  if(open.length){ const h=s2.querySelector('h4'); const b=document.createElement('button'); b.type='button'; b.className='ghost small close-act';
-    b.textContent='Send all '+open.length+' to '+shortDay(to)+' →'; b.onclick=closeCarryAll; h.appendChild(b); }
+  if(open.length){ closeFold(s2,open.length,closeOpenShown,()=>{ closeOpenShown=!closeOpenShown; renderClosing(); });
+    const h=s2.querySelector('h4'); const b=document.createElement('button'); b.type='button'; b.className='ghost small close-act';
+    b.textContent='Send all '+open.length+' to '+shortDay(to)+' →'; b.title='Roll every open item to '+toName+'. They’ll be waiting on the Blueprint.'; b.onclick=closeCarryAll; h.appendChild(b); }
   if(!open.length){ const m=document.createElement('div'); m.className='close-note'; m.textContent=items.length?'Nothing left open. Clean bench.':'Nothing on today’s Blueprint.'; s2.appendChild(m); }
+  else if(!closeOpenShown){ s2.appendChild(closeSummary(open.map(x=>x.w.text).join(' · '),false,()=>{ closeOpenShown=true; renderClosing(); })); }
   else { const m=document.createElement('div'); m.className='close-note'; m.textContent='Check it off, or send it on to '+toName+'. Either way it stops riding home with you.'; s2.appendChild(m); }
-  open.forEach(({w,i})=>{ const r=document.createElement('div'); r.className='close-row';
+  (closeOpenShown?open:[]).forEach(({w,i})=>{ const r=document.createElement('div'); r.className='close-row';
     const tx=document.createElement('span'); tx.className='txt'; tx.textContent=w.text;
     const ck=makeCheck(false, tx, dn=>{ planSlot(getDay(today),i).done=dn; save(); setTimeout(renderClosing,700); });
     r.append(ck.wrap,tx);

@@ -1219,6 +1219,24 @@
         15-minute duration;
       - the same Catch it and Closing.
 
+* **[2026-12-12] v0.15.1 — the Closing folds (Chad).** In real use, the
+  Closing happens late and in a hurry; nobody is triaging twelve items on
+  the way out the door.
+    * **Still open** starts folded: "Still open · 13 ▸", with **Send all
+      13 to Mon →** right beside it, and a faint one-line preview of the
+      items. Rolling everything to the next workday is the one-tap default.
+      The list stays a tap away for the days there's time to close loops
+      ("done enough, just waiting on a reply").
+    * **Done today** folds too, to a one-line ✓ summary, so the win is
+      seen without taking the screen.
+    * Tapping a title (or its preview line) unfolds it. The choice holds
+      for the session.
+    * *Goal:* the next workday's three and "It was enough." sit on one
+      screen without scrolling, on both surfaces. Mobile tightened the
+      quote's spacing to get there (CTT Mobile v0.14.2).
+    * *Verified:* v15 suite at 35/35, adding the folded defaults, the
+      count + chevron + Send all line, one-line previews, and unfolding.
+
 * **[2026-12-03] Pips — the third workshop, a daily tally you pop
   (Chad).** Lives at `src/pips/` → `/pips/` as its own PWA (manifest,
   scoped worker, icons), the same pattern as Sandwich Tour. It is
