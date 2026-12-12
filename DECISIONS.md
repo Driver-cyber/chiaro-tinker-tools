@@ -1211,6 +1211,13 @@
       - the time sort (view-only).
       Tags 19, priority 24, three 21, panel 30, carry 14, move 18, plan 40,
       regress 8, scratch 29, alarm 15 and edges 14 still pass.
+    * *Mobile followed the same day* (CTT Mobile v0.14.0; see mobile
+      DECISIONS):
+      - three rooms, with Journal and Time Card moved into the ✦ fan;
+      - the Blueprint as week (the three plus a more chip) → day (List |
+        Calendar) → an item sheet that schedules by start time and a
+        15-minute duration;
+      - the same Catch it and Closing.
 
 * **[2026-12-03] Pips — the third workshop, a daily tally you pop
   (Chad).** Lives at `src/pips/` → `/pips/` as its own PWA (manifest,
