@@ -1237,6 +1237,39 @@
     * *Verified:* v15 suite at 35/35, adding the folded defaults, the
       count + chevron + Send all line, one-line previews, and unfolding.
 
+* **[2026-12-14] v0.15.2 — ✓ Done this week, and a name-clash fix (Chad).**
+    * *Why:* on Mondays Chad notes in the new job's goals software what he
+      did last week. The board's checked items are struck through and
+      scattered across seven columns, which makes them hard to read back.
+    * *What:* a **✓ Done this week** button on the Week toolbar (hidden on
+      Day) opens a plain list of everything checked off: the week focus,
+      then each day's three and more, grouped by day. There is no
+      strikethrough and the text is full strength; it's a record, not a
+      to-do list.
+      - ◀ ▶ step weeks, and it opens on the week being viewed.
+      - All / Work / Personal narrows it, with Work ready for the work
+        note. Personal items show a small P under All.
+      - **Copy list** puts a tidy text version on the clipboard: "Week of
+        Dec 6 (work)", then day headings and "- item" lines.
+      - It only reads data; nothing is stored.
+    * *Scar fixed: the `shiftDay` name clash existed on desktop too.*
+      - v0.14.1 (Nov 30) added `shiftDay(ds,n)` for date math. That name
+        already belonged to the Time Card's day stepper, `shiftDay(n)`.
+      - With two function declarations, the later one wins, so the Time
+        Card's ◀ ▶ have thrown `ds.split is not a function` since then.
+        Nobody noticed because the Time Card fell out of use.
+      - Mobile caught the same clash in testing on Dec 12. Desktop had
+        already shipped it.
+      - Now: date math is `dayPlus(ds,n)` on both surfaces (15 call sites
+        converted), and the Time Card has its stepper back.
+      - The lesson: grep for an existing name before adding a function in
+        a single-file app, since JavaScript won't warn about a
+        redeclaration.
+    * *Verified:* the new suite passed 16/16, covering grouping,
+      checked-only, no strikethrough, the P mark, the Work filter, exact
+      copied text, stepping weeks, the empty state, hiding on Day, and the
+      Time Card's ◀ ▶ again. All twelve earlier suites still pass.
+
 * **[2026-12-03] Pips — the third workshop, a daily tally you pop
   (Chad).** Lives at `src/pips/` → `/pips/` as its own PWA (manifest,
   scoped worker, icons), the same pattern as Sandwich Tour. It is
