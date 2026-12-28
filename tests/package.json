@@ -1,0 +1,11 @@
+{
+  "name": "ctt-tests",
+  "private": true,
+  "description": "Browser checks for Chiaro Tinker Tools. Not part of the site: Cloudflare publishes src/ only.",
+  "scripts": {
+    "test": "node run.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}

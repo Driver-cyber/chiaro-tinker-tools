@@ -162,6 +162,11 @@ place.** When proposing new features, state both answers explicitly.
   not a license to improvise alone. Name assumptions; prefer reversible moves.
 - **Push back.** Chad drives product decisions and wants technical pushback
   when something's wrong — suggestions over pronouncements, but honest ones.
+- **Run the tests before every merge:** `cd tests && npm test` (see
+  `tests/README.md`). Add checks for every change, in the repo, never only in a
+  scratchpad (scratchpads were wiped twice and took ~400 checks with them). In a
+  single-file app, grep for a name before declaring a function: a second
+  declaration silently wins (the Nov 30 `shiftDay` scar).
 
 ## 📝 Maintenance Protocol
 
