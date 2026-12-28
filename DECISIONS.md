@@ -1270,6 +1270,48 @@
       copied text, stepping weeks, the empty state, hiding on Day, and the
       Time Card's ◀ ▶ again. All twelve earlier suites still pass.
 
+* **[2026-12-28] v0.15.3 — day-map quick adds, and one name per item
+  (Chad).**
+    * *Quick adds* sit in the day map's header: **☕ Break** (15),
+      **🍽 Lunch** (60), **🌙 Closing** (15), and blank **+ 30** / **+ 60**.
+      - Each lands at the next open quarter hour with room for its whole
+        length, around blocks and Outlook. That starts from now today, and
+        from 9 AM on other days.
+      - The new block lands **selected**, so ▶ Start timer is one click
+        away. That matches Chad's real order when winging it: start the
+        clock, name it after. `addBreak()` is now
+        `dmQuickAdd('Break',15)`.
+    * *One name per item:* a block dropped from an item kept a *copy* of
+      the item's text. Renaming the block ("Jenny Teamflect" → "Jenny &
+      Teamflect") changed only the copy.
+      - Now a linked block (`ref`) shows its **item's** text (`blkTitle`).
+        Renaming the block renames the item, so the list on the left, the
+        week view, the panel and Closing all follow.
+      - An item renamed elsewhere shows its new name on its block.
+      - Clearing a linked block's name never blanks the item, and Escape
+        cancels a rename.
+      - The Now card and Copy Day Map use the same names.
+    * *Naming an unlinked block makes it an item* in that day's more,
+      linked by `ref`, so it shows on the left with its time, on the week
+      and at Closing.
+      - Routine names (Break, Lunch, Closing) stay plain blocks.
+      - This also applies to blocks sketched by dragging across the hours.
+        That changes the "scratchpad" day map a little, and is easy to
+        narrow if it's unwanted.
+    * *Fix found on the way:* `save()` set the status pill to "Saving…" and
+      then to "Saved" 220ms later. That stomped any note shown in the same
+      moment ("Sent 13 to Mon", "… is on the day's list now"), so notes
+      after an edit barely flashed. `save()` now leaves the text alone
+      while a note is showing (`flashUntil`).
+    * *Testing note:* the CDP suites lived in the session scratchpad and
+      were lost again with a container change (the 2026-10 handoff had
+      already flagged this). The harness was rebuilt.
+      - The new quick-add/rename suite passed 26/26.
+      - A smoke suite passed 11/11: sketch-drag, tray drop, move, stretch,
+        the Now card, ✕, Closing's Send all and the week panel.
+      - The older suites weren't re-run, because they no longer exist.
+      - Committing a test harness into the repo is now overdue (Scheduled).
+
 * **[2026-12-03] Pips — the third workshop, a daily tally you pop
   (Chad).** Lives at `src/pips/` → `/pips/` as its own PWA (manifest,
   scoped worker, icons), the same pattern as Sandwich Tour. It is
