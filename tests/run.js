@@ -16,10 +16,13 @@ const http=require('http'), fs=require('fs'), path=require('path');
 const ROOT=path.resolve(process.env.CTT_SRC||path.join(__dirname,'..','src')),   // CTT_SRC: point at another copy (e.g. to prove a check catches a planted bug)
  ART=path.join(__dirname,'artifacts');
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon','.jpg':'image/jpeg'};
+// CTT_CSP=tauri serves every page under the desktop app's exact Content-Security-Policy
+// (read from src-tauri/tauri.conf.json), so the whole suite proves the policy blocks nothing CTT needs.
+const CSP=process.env.CTT_CSP==='tauri'?JSON.parse(fs.readFileSync(path.join(__dirname,'..','src-tauri','tauri.conf.json'),'utf8')).app.security.csp:null;
 function serve(){ return new Promise(res=>{ const srv=http.createServer((req,rsp)=>{
     let p=decodeURIComponent(req.url.split('?')[0]); if(p.endsWith('/')) p+='index.html';
     const f=path.join(ROOT,p); if(!f.startsWith(ROOT)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){ rsp.writeHead(404); return rsp.end('not found'); }
-    rsp.writeHead(200,{'Content-Type':TYPES[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store'}); fs.createReadStream(f).pipe(rsp); });
+    const hd={'Content-Type':TYPES[path.extname(f)]||'application/octet-stream','Cache-Control':'no-store'}; if(CSP&&f.endsWith('.html')) hd['Content-Security-Policy']=CSP; rsp.writeHead(200,hd); fs.createReadStream(f).pipe(rsp); });
   srv.listen(0,'127.0.0.1',()=>res(srv)); }); }
 
 (async()=>{
@@ -38,6 +41,7 @@ function serve(){ return new Promise(res=>{ const srv=http.createServer((req,rsp
     const page=await ctx.newPage(); const errors=[];
     page.on('pageerror',e=>errors.push(String(e&&e.message||e)));
     page.on('dialog',d=>d.dismiss().catch(()=>{}));
+    page.on('console',m=>{ if(CSP&&/Content Security Policy/i.test(m.text())) errors.push('CSP: '+m.text().slice(0,160)); });   // a blocked script, style or handler fails the suite
     let n=0, bad=0;
     const t={ page, base,
       ok(cond,msg){ n++; total++; if(cond) console.log('  \x1b[32m✓\x1b[0m '+msg); else { bad++; failed++; failures.push(file+': '+msg); console.log('  \x1b[31m✗ '+msg+'\x1b[0m'); } },
@@ -60,6 +64,7 @@ function serve(){ return new Promise(res=>{ const srv=http.createServer((req,rsp
     await ctx.close();
   }
   await browser.close(); srv.close();
+  if(CSP) console.log('\n(ran under the desktop app’s Content-Security-Policy)');
   console.log('\n'+(failed?'\x1b[31m':'\x1b[32m')+(total-failed)+' passed, '+failed+' failed\x1b[0m'+(failed?'\n  '+failures.join('\n  '):''));
   process.exit(failed?1:0);
 })().catch(e=>{ console.error(e); process.exit(1); });

@@ -8,7 +8,13 @@ Run them before every merge. Add checks with every change.
 cd tests
 npm test                  # everything (~1–2 min)
 npm test -- closing       # only suites whose file name matches
+npm run test:desktop      # everything again, under the desktop app's security policy
 ```
+
+`test:desktop` serves every page with the exact Content-Security-Policy in
+`src-tauri/tauri.conf.json`. Any script, style, font or inline button the
+policy would block in the Mac or Windows app fails a check. That's how the
+policy was proven (it caught Gertie's Google Fonts before shipping).
 
 **First time on a machine:** `npm install && npx playwright install chromium`.
 In the Claude cloud sessions, Playwright and Chromium are pre-installed, so

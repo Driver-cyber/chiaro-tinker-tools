@@ -1341,6 +1341,57 @@
       every PR as a GitHub Action, which is cheap on Linux runners. Both
       are Scheduled.
 
+* **[2026-12-28] Desktop builds: Windows joins macOS, builds run on demand,
+  and the wrap becomes CTT (Chad: "please do all of that"). This is a
+  pivot, and the Phase 3 "macOS wrap of CTT" step arrives early.**
+    * *Why now:*
+      - The Mac `.dmg` job ran on **every push to main**, which meant 76
+        merges and a 15-minute Mac build each. The latest run failed only
+        because GitHub had no Mac runner free ("job was not acquired…
+        capacity constraints on macOS arm64").
+      - Chad wants a Windows build too.
+      - The wrap was still Phase 0's PJT identity, though it already
+        bundled the current `src/`.
+    * *Triggers:* Run workflow on the Actions tab (with an optional
+      `release_tag`), or push a `ctt-v*` tag. No more builds per merge.
+    * *Windows:* adding "msi" to the targets alone can't work. Tauri
+      builds installers only for the OS it runs on, so there's a second
+      job on `windows-latest` that makes an `.msi` and an NSIS setup
+      `.exe`. Mac stays a universal `.dmg`. Bundle targets are `"all"`
+      (each OS builds its own kinds).
+    * *Releases:* a Release job publishes **whichever installers built**,
+      so a busy Mac queue never holds back the Windows download.
+    * *Build tooling:* the Tauri CLI now comes from npm (prebuilt) instead
+      of `cargo install`, which saves several minutes a run.
+    * *Identity:*
+      - productName and window title are **Chiaro Tinker Tools**, version
+        `0.15.3`, and the Cargo package is `chiaro-tinker-tools`.
+      - The **identifier is `com.chiarotinkertools.ctt`**, as CLAUDE.md
+        planned. Data nests under the identifier, so the desktop app
+        starts with fresh storage; Cloud Sync or Export/Import brings data
+        across. The browser and PWA are untouched.
+      - The `pjt-trophy` tag still reproduces Phase 0.
+    * *CSP (the scar said never ship `"csp": null`):*
+      - `default-src 'self'`.
+      - Inline scripts and styles are allowed (CTT is one file of them).
+      - Google Fonts are allowed for Gertie: the CSP test caught that
+        before shipping.
+      - Network goes only to `'self'`, Tauri IPC and `https://*.workers.dev`
+        (the sync Worker and its Outlook feed).
+      - `object-src 'none'`, `form-action 'none'`.
+      - `dangerousDisableAssetCspModification: true` is set **on purpose**.
+        Otherwise Tauri adds script hashes, and browsers then ignore
+        `'unsafe-inline'`, which would silently kill every
+        `onclick="…"` in the app.
+      - A Sync Worker on a custom domain would need adding to
+        `connect-src`.
+    * *Verified:*
+      - `npm run test:desktop` serves every page under that exact CSP and
+        fails on any CSP report: 104/104, and normal mode is still 104/104.
+      - The workflow YAML parses.
+      - Per the scar, **green build ≠ working app**: the real test is to
+        install it, edit something, and confirm it saves.
+
 * **[2026-12-03] Pips — the third workshop, a daily tally you pop
   (Chad).** Lives at `src/pips/` → `/pips/` as its own PWA (manifest,
   scoped worker, icons), the same pattern as Sandwich Tour. It is

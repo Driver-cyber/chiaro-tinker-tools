@@ -3,7 +3,8 @@
   "private": true,
   "description": "Browser checks for Chiaro Tinker Tools. Not part of the site: Cloudflare publishes src/ only.",
   "scripts": {
-    "test": "node run.js"
+    "test": "node run.js",
+    "test:desktop": "CTT_CSP=tauri node run.js"
   },
   "devDependencies": {
     "playwright": "^1.63.0"

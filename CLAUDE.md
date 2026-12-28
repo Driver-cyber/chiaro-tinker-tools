@@ -80,7 +80,7 @@ place.** When proposing new features, state both answers explicitly.
 | Native bits | **Feature detection** (`window.__TAURI__`) — browser mode is byte-identical with fs as no-ops | The PJT superpower: debug 95% in Chrome, build only for last-mile checks |
 | Web deploy | **Cloudflare Pages**, auto-deploy from GitHub `main` | House default; zero secrets in this path |
 | PWA | Manifest + service worker, early in Phase 1 | Cheap for a single-file app; the iPhone on-ramp |
-| Desktop (later) | **Tauri 2** → macOS `.app`/`.dmg` | PJT's shell, re-pointed. See Phase 0 |
+| Desktop | **Tauri 2** → macOS `.dmg` + Windows `.msi`/`.exe`, built on demand (`.github/workflows/build.yml`) | PJT's shell, re-pointed; CTT identity since 2026-12-28 (`com.chiarotinkertools.ctt`). See DECISIONS |
 | Repo | `Driver-cyber/chiaro-tinker-tools` | Public repo; no secrets in source, ever |
 
 ## ⚖️ Non-Negotiables
