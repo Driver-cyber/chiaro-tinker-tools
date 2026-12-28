@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Project Journal & Timecard",
-  "version": "3.3.0",
-  "identifier": "com.pjt.projectjournaltimecard",
+  "productName": "Chiaro Tinker Tools",
+  "version": "0.15.3",
+  "identifier": "com.chiarotinkertools.ctt",
   "build": {
     "frontendDist": "../src"
   },
@@ -10,7 +10,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Project Journal & Timecard",
+        "title": "Chiaro Tinker Tools",
         "width": 1280,
         "height": 860,
         "minWidth": 900,
@@ -20,12 +20,13 @@
     ],
     "withGlobalTauri": true,
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; media-src 'self' data: blob:; connect-src 'self' ipc: http://ipc.localhost https://*.workers.dev; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'",
+      "dangerousDisableAssetCspModification": true
     }
   },
   "bundle": {
     "active": true,
-    "targets": ["app", "dmg"],
+    "targets": "all",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
