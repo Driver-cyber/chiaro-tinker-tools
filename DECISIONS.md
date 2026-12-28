@@ -1312,6 +1312,35 @@
       - The older suites weren't re-run, because they no longer exist.
       - Committing a test harness into the repo is now overdue (Scheduled).
 
+* **[2026-12-28] The test harness lives in the repo (Chad: "please build that").**
+    * *Why:* about 400 browser checks were written from Oct to Dec, all in
+      the cloud session's scratchpad, and they were lost twice when the
+      machine was replaced. Nothing re-checked older features, so a real
+      bug slipped through: the Time Card's ◀ ▶ broke on Nov 30 and stayed
+      broken until Dec 14. `DECISIONS.md` (the audit log) said it worked; a
+      log can't notice that something has since broken.
+    * *What:* `tests/`, run with `cd tests && npm test` (about 30 seconds).
+      - Playwright drives a real Chromium with real mouse and keyboard
+        input. `run.js` serves `../src` itself (no Python, no build), gives
+        each suite a fresh context, and fails any suite with an uncaught
+        page error.
+      - 8 suites, 104 checks: data and migrations, nav and the Opening, the
+        week board and panel, the day map, the Closing, the scratch sheet,
+        the Time Card and bell, and the workshop apps.
+      - It's in `tests/` with its own `package.json`, not at the root, so
+        Cloudflare Pages (output `src`) never sees it.
+    * *Proved:* `CTT_SRC=` points the runner at a copy of the app. With the
+      Nov 30 `shiftDay` clash planted back into a copy, the Time Card suite
+      goes red (`◀ steps back a day ✗`, `ds.split is not a function`). The
+      real app is green.
+    * *The rule* is now in CLAUDE.md: run the tests before every merge, add
+      checks with every change in the repo (never only in a scratchpad),
+      and grep a name before declaring a function.
+    * *Not yet:* the mobile repo's harness (a separate repo, not attached
+      to this session). Also not yet: running the tests automatically on
+      every PR as a GitHub Action, which is cheap on Linux runners. Both
+      are Scheduled.
+
 * **[2026-12-03] Pips — the third workshop, a daily tally you pop
   (Chad).** Lives at `src/pips/` → `/pips/` as its own PWA (manifest,
   scoped worker, icons), the same pattern as Sandwich Tour. It is
